@@ -37,6 +37,8 @@ Threshold sweep values were produced with `precision_floor=0.85`, `recall_floor=
 
 Projection: `daily_flows=10000000; base_rate=0.001; true_positives_per_day=9668.016194; false_positives_per_day=55464.274220; total_alerts_per_day=65132.290414`
 
+Precision at production base rate: 14.82% (9668 / 65132) — the test-set precision of 97.19% reflects the 16.6% attack rate of the test set and does not transfer to production base rates.
+
 ### Cross-dataset
 
 | Selection | Threshold | Precision | Recall | F1 |
@@ -47,13 +49,11 @@ Projection: `daily_flows=10000000; base_rate=0.001; true_positives_per_day=9668.
 
 Projection: `daily_flows=10000000; base_rate=0.001; true_positives_per_day=0.000000; false_positives_per_day=0.000000; total_alerts_per_day=0.000000`
 
+Note: f1_optimal and recall_floor_optimal both degenerate to threshold 0.0 (predict-all-attack), where precision equals the base rate. These are not usable operating points; the model produces no genuine cross-dataset separability.
+
 ## Legacy artifact (not comparable)
 
-The legacy artifact did not produce evaluation numbers with the unchanged harness under scikit-learn 1.6.1 and is recorded as skipped in `legacy_artifact.json`.
-
-The model was trained on a combined CIC+UNSW dataset with an unreproducible split and these numbers are a sanity reference only.
-
-The verbatim failure is recorded in `reports/train_log.json`.
+The committed models/soc_model.joblib failed to load as a sklearn Pipeline under the unchanged harness. The traceback shows joblib.load() returned a dict rather than a Pipeline, indicating a serialization-shape difference from the pipeline produced by the notebook, not a scikit-learn version incompatibility. No legacy metrics were produced. The failure is recorded verbatim in reports/train_log.json and reports/legacy_artifact.json.
 
 ## Scope and deviations
 
@@ -62,3 +62,8 @@ The verbatim failure is recorded in `reports/train_log.json`.
 - UNSW cross-dataset is deduplicated and is not comparable to published benchmarks.
 - Split is stratified, not temporal, per the notebook audit.
 - No hyperparameter tuning or added features were used.
+
+## Findings
+
+- Cross-dataset generalization: the CIC-trained model detects 0 of 55,711 UNSW attack flows (recall 0.0, MCC 0.0). Cross-dataset transfer is not established by this baseline.
+- Production base-rate precision: at 0.1% base rate, the model's expected precision is 14.82%, yielding ~55k false positives per day against ~9.7k true positives at 10M daily flows.
