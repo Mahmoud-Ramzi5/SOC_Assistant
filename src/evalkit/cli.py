@@ -76,6 +76,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--recall-floor", type=float, default=None)
     ap.add_argument("--daily-flows", type=int, default=None)
     ap.add_argument("--base-rate", type=float, default=None)
+    ap.add_argument("--production-precision-floor", type=float, default=None)
     ap.add_argument("--out", default="eval_report.json")
     ap.add_argument("--min-recall", type=float, default=None)
     ap.add_argument("--min-precision", type=float, default=None)
@@ -107,6 +108,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         recall_floor=args.recall_floor,
         daily_flows=args.daily_flows,
         base_rate=args.base_rate,
+        production_precision_floor=args.production_precision_floor,
     )
     report["provenance"] = {
         "model_path": os.path.abspath(args.model),

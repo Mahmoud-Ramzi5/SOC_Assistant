@@ -4,7 +4,7 @@ import json
 
 import numpy as np
 
-from evalkit.metrics import evaluate, expected_calibration_error, production_precision
+from evalkit.metrics import evaluate, expected_calibration_error, production_precision, sweep_thresholds
 
 
 def test_perfect_classifier():
@@ -50,3 +50,23 @@ def test_production_precision_matches_manual_calc():
     expected = (recall * base_rate) / (recall * base_rate + fpr * (1 - base_rate))
     result = production_precision(precision, recall, n_pos=10, n_neg=100, base_rate=base_rate)
     assert abs(result["production_precision"] - expected) <= 1e-9
+
+
+def test_production_precision_floor_optimal():
+    y_true = np.array([0] * 100 + [1] * 10)
+    proba = np.array([0.1] * 99 + [0.9] + [0.8] * 10)
+    sweep = sweep_thresholds(
+        y_true,
+        proba,
+        production_precision_floor=0.7,
+        base_rate=0.1,
+        n_pos=10,
+        n_neg=100,
+    )
+    selected = sweep["production_precision_floor_optimal"]
+    assert selected["threshold"] == 0.8
+    assert selected["production_precision"] >= 0.7 - 1e-9
+    next_grid_step = 0.9
+    next_operating_point = production_precision(0.0, 0.0, 10, 100, 0.1)
+    assert next_grid_step > selected["threshold"]
+    assert next_operating_point["production_precision"] < 0.7

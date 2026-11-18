@@ -79,6 +79,7 @@ def sweep_thresholds(
     precision_floor: float | None = None,
     recall_floor: float | None = None,
     *,
+    production_precision_floor: float | None = None,
     base_rate: float | None = None,
     n_pos: int = 0,
     n_neg: int = 0,
@@ -127,6 +128,31 @@ def sweep_thresholds(
                 n_neg,
                 base_rate,
             )
+    if production_precision_floor is not None and base_rate is not None:
+        candidates = []
+        for k in range(len(thr)):
+            production = production_precision(
+                float(prec[k]),
+                float(rec[k]),
+                n_pos,
+                n_neg,
+                base_rate,
+            )
+            if production["production_precision"] >= production_precision_floor:
+                candidates.append((float(thr[k]), k, production))
+        if candidates:
+            _, k, production = max(candidates, key=lambda item: item[0])
+            out["production_precision_floor_optimal"] = {
+                "threshold": float(thr[k]),
+                "test_precision": float(prec[k]),
+                "test_recall": float(rec[k]),
+                "test_f1": float(f1[k]),
+                "production_precision": production["production_precision"],
+                "production_recall": production["tpr"],
+                "production_f1": production["production_f1"],
+            }
+        else:
+            out["production_precision_floor_optimal"] = None
     return out
 
 
@@ -139,6 +165,7 @@ def evaluate(
     recall_floor: float | None = None,
     daily_flows: int | None = None,
     base_rate: float | None = None,
+    production_precision_floor: float | None = None,
     n_bins: int = 10,
 ) -> dict[str, Any]:
     """Compute classification, calibration, threshold, and optional projection metrics."""
@@ -167,6 +194,7 @@ def evaluate(
             proba,
             precision_floor,
             recall_floor,
+            production_precision_floor=production_precision_floor,
             base_rate=base_rate,
             n_pos=int((y_true == 1).sum()),
             n_neg=int((y_true == 0).sum()),

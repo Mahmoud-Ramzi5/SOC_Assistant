@@ -47,6 +47,14 @@ Precision at production base rate: 14.82% (9668 / 65132) — the test-set precis
 | precision_floor_optimal | 0.014167 | 0.875000 | 0.994737 | 0.028243 | 0.034056 |
 | recall_floor_optimal | 0.992500 | 0.998198 | 0.897166 | 0.000322 | 0.736168 |
 
+The precision_floor_optimal row is worse in production (3.4%) than the default threshold (14.8%). This is a base-rate artifact: the sweep's precision_floor constraint applies to test-set precision, and the test set's 16.6% attack rate lets a threshold as low as 0.014 satisfy it while flagging nearly all traffic as attack. Test-set precision is not a valid proxy for production precision; the constraint should be applied to the production-base-rate precision directly.
+
+### Deployment recommendation
+
+Recommended operating point: threshold 0.9925 — the point reported above as recall_floor_optimal. It provides 73.6% production precision at 89.7% production recall at a 0.1% attack base rate and 10M daily flows, yielding approximately 8,677 true positives and 3,111 false positives per day. This is below enterprise-grade target (≥85% precision, per the original gate) and is not a production authorization. It is the best operating point supported by this baseline on in-domain data and is the reference against which any v2 effort must improve.
+
+Do not deploy this model for cross-dataset traffic. The cross-dataset recall of 0.0 (Finding 1) means the model does not generalize to UNSW traffic and should not be used outside CIC-IDS2017-like flow distributions.
+
 ### Cross-dataset
 
 | Selection | Threshold | Precision | Recall | F1 |
@@ -75,3 +83,4 @@ The committed models/soc_model.joblib failed to load as a sklearn Pipeline under
 
 - Cross-dataset generalization: the CIC-trained model detects 0 of 55,711 UNSW attack flows (recall 0.0, MCC 0.0). Cross-dataset transfer is not established by this baseline.
 - Production base-rate precision: at 0.1% base rate, the model's expected precision is 14.82%, yielding ~55k false positives per day against ~9.7k true positives at 10M daily flows.
+- Test-set precision does not transfer across base rates: precision_floor_optimal at threshold 0.014 has 87.5% test precision but 3.4% production precision because it flags nearly all flows as attack. Production-base-rate precision must be computed and applied directly; test-set precision alone is not a valid selection criterion.
