@@ -1,0 +1,42 @@
+{
+  "CIC-IDS2017": {
+    "source_label_column": "Label",
+    "vocabulary": [
+      "BENIGN",
+      "Bot",
+      "DDoS",
+      "DoS GoldenEye",
+      "DoS Hulk",
+      "DoS Slowhttptest",
+      "DoS slowloris",
+      "FTP-Patator",
+      "Heartbleed",
+      "PortScan",
+      "SSH-Patator",
+      "Web Attack \ufffd Brute Force",
+      "Web Attack \ufffd XSS"
+    ]
+  },
+  "UNSW-NB15": {
+    "source_label_columns": [
+      "label",
+      "attack_cat"
+    ],
+    "binary_label_vocabulary": [
+      0,
+      1
+    ],
+    "attack_category_vocabulary": [
+      "Analysis",
+      "Backdoor",
+      "DoS",
+      "Exploits",
+      "Fuzzers",
+      "Generic",
+      "Normal",
+      "Reconnaissance",
+      "Shellcode",
+      "Worms"
+    ]
+  }
+}
