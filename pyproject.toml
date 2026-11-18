@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "soc-evalkit"
+version = "0.1.0"
+description = "Reproducible evaluation harness for binary SOC models"
+requires-python = ">=3.10"
+dependencies = [
+  "scikit-learn==1.6.1",
+  "pandas",
+  "numpy",
+  "joblib",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

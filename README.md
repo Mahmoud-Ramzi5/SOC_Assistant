@@ -30,6 +30,28 @@ python -m venv .venv
 pip install streamlit "scikit-learn==1.6.1" pandas numpy joblib
 ```
 
+## Evaluation harness
+
+The `evalkit` package evaluates a binary pipeline on a held-out CSV or JSON file without retraining or downloading data. It reports ROC AUC, Brier score, expected calibration error, MCC, balanced accuracy, normalized confusion-matrix values, a classification report, threshold sweeps, optional daily alert projections, input hashes, and model provenance. Install the local package before invoking it:
+
+```bash
+pip install -e .
+```
+
+For an in-domain evaluation, where the input uses the same seven harmonized flow features as the trained model:
+
+```bash
+python -m evalkit.cli --data fixtures/tiny.csv --model fixtures/tiny.joblib --out /tmp/in_domain.json
+```
+
+For a cross-dataset evaluation, point the same harness at a held-out file from another dataset while retaining the harmonized feature names, and record the data source and split method alongside the output:
+
+```bash
+python -m evalkit.cli --data /path/to/unsw_held_out.csv --model models/soc_model.joblib --label-col Label --out /tmp/cross_dataset.json --min-recall 0.80
+```
+
+The CLI infers the positive class only when exactly one model class is non-benign; use `--positive-label` when the model uses another class naming convention. Gates such as `--min-auc`, `--min-recall`, and `--min-precision` return exit code 1 and print `GATE FAILED` to stderr when a requirement is not met.
+
 ## Model files
 
 The app looks for models in the `models/` folder next to `soc_assistant.py`:
