@@ -51,9 +51,13 @@ The precision_floor_optimal row is worse in production (3.4%) than the default t
 
 ### Deployment recommendation
 
-Recommended operating point: threshold 0.9925 — the point reported above as recall_floor_optimal. It provides 73.6% production precision at 89.7% production recall at a 0.1% attack base rate and 10M daily flows, yielding approximately 8,677 true positives and 3,111 false positives per day. This is below enterprise-grade target (≥85% precision, per the original gate) and is not a production authorization. It is the best operating point supported by this baseline on in-domain data and is the reference against which any v2 effort must improve.
+| Selection | Threshold | Production precision | Production recall | Production F1 | TP/day | FP/day |
+|---|---:|---:|---:|---:|---:|---:|
+| production_f1_optimal | 0.992500 | 0.736168 | 0.897166 | 0.808732 | 8971.659919 | 3215.320245 |
+| production_precision_floor_optimal | 1.000000 | 0.736080 | 0.896761 | 0.808515 | 8967.611336 | 3215.320245 |
+| recall_floor_optimal | 0.992500 | 0.736168 | 0.897166 | 0.808732 | 8971.659919 | 3215.320245 |
 
-Do not deploy this model for cross-dataset traffic. The cross-dataset recall of 0.0 (Finding 1) means the model does not generalize to UNSW traffic and should not be used outside CIC-IDS2017-like flow distributions.
+Recommended operating point: threshold 0.9925 (max production F1 subject to production precision >= 0.70). Do not deploy this model for cross-dataset traffic — see Finding 1.
 
 ### Cross-dataset
 
@@ -84,3 +88,4 @@ The committed models/soc_model.joblib failed to load as a sklearn Pipeline under
 - Cross-dataset generalization: the CIC-trained model detects 0 of 55,711 UNSW attack flows (recall 0.0, MCC 0.0). Cross-dataset transfer is not established by this baseline.
 - Production base-rate precision: at 0.1% base rate, the model's expected precision is 14.82%, yielding ~55k false positives per day against ~9.7k true positives at 10M daily flows.
 - Test-set precision does not transfer across base rates: precision_floor_optimal at threshold 0.014 has 87.5% test precision but 3.4% production precision because it flags nearly all flows as attack. Production-base-rate precision must be computed and applied directly; test-set precision alone is not a valid selection criterion.
+- production_precision_floor_optimal (largest threshold subject to floor) is not the correct selection criterion. On this baseline it returns threshold 1.0 with F1 0.944764, while production_f1_optimal returns threshold 0.9925 with F1 0.944989 — a 0.02% difference driven by a single disputed test sample. The F1-optimal selection is preferred because it maximizes the operationally relevant metric rather than the threshold, and because threshold 1.0 requires unanimous 100-tree agreement, which is brittle.

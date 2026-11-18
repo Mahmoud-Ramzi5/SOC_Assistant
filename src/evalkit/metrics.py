@@ -153,6 +153,19 @@ def sweep_thresholds(
             }
         else:
             out["production_precision_floor_optimal"] = None
+        if candidates:
+            _, k, production = max(candidates, key=lambda item: item[2]["production_f1"])
+            out["production_f1_optimal"] = {
+                "threshold": float(thr[k]),
+                "test_precision": float(prec[k]),
+                "test_recall": float(rec[k]),
+                "test_f1": float(f1[k]),
+                "production_precision": production["production_precision"],
+                "production_recall": production["tpr"],
+                "production_f1": production["production_f1"],
+            }
+        else:
+            out["production_f1_optimal"] = None
     return out
 
 

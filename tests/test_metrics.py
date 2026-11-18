@@ -70,3 +70,21 @@ def test_production_precision_floor_optimal():
     next_operating_point = production_precision(0.0, 0.0, 10, 100, 0.1)
     assert next_grid_step > selected["threshold"]
     assert next_operating_point["production_precision"] < 0.7
+
+
+def test_production_f1_optimal():
+    y_true = np.array([0] * 100 + [1] * 10)
+    proba = np.array([0.1] * 100 + [0.9] + [0.8] * 9)
+    sweep = sweep_thresholds(
+        y_true,
+        proba,
+        production_precision_floor=0.7,
+        base_rate=0.1,
+        n_pos=10,
+        n_neg=100,
+    )
+    selected = sweep["production_f1_optimal"]
+    floor_selected = sweep["production_precision_floor_optimal"]
+    assert selected["threshold"] == 0.8
+    assert floor_selected["threshold"] == 0.9
+    assert selected["production_f1"] > floor_selected["production_f1"]
