@@ -4,7 +4,7 @@ import json
 
 import numpy as np
 
-from evalkit.metrics import evaluate, expected_calibration_error
+from evalkit.metrics import evaluate, expected_calibration_error, production_precision
 
 
 def test_perfect_classifier():
@@ -34,3 +34,19 @@ def test_ece_zero_when_constant_and_calibrated():
 
 def test_json_serializable():
     json.dumps(evaluate([0, 0, 1, 1], [0.1, 0.9, 0.2, 0.8]))
+
+
+def test_production_precision_matches_manual_calc():
+    y_true = np.array([0] * 100 + [1] * 10)
+    proba = np.array([0.1] * 100 + [0.9] * 8 + [0.1] * 2)
+    threshold = 0.5
+    assert ((proba >= threshold) & (y_true == 1)).sum() == 8
+    assert (proba >= threshold).sum() == 8
+
+    precision = 0.9
+    recall = 0.8
+    base_rate = 0.001
+    fpr = (recall * 10 * (1 / precision - 1)) / 100
+    expected = (recall * base_rate) / (recall * base_rate + fpr * (1 - base_rate))
+    result = production_precision(precision, recall, n_pos=10, n_neg=100, base_rate=base_rate)
+    assert abs(result["production_precision"] - expected) <= 1e-9

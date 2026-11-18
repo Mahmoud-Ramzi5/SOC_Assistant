@@ -39,6 +39,14 @@ Projection: `daily_flows=10000000; base_rate=0.001; true_positives_per_day=9668.
 
 Precision at production base rate: 14.82% (9668 / 65132) — the test-set precision of 97.19% reflects the 16.6% attack rate of the test set and does not transfer to production base rates.
 
+### Production base-rate operating points (base_rate=0.001)
+
+| Selection | Threshold | Test precision | Test recall | Implied FPR | Production precision |
+|---|---:|---:|---:|---:|---:|
+| f1_optimal | 0.860000 | 0.992809 | 0.950202 | 0.001368 | 0.410151 |
+| precision_floor_optimal | 0.014167 | 0.875000 | 0.994737 | 0.028243 | 0.034056 |
+| recall_floor_optimal | 0.992500 | 0.998198 | 0.897166 | 0.000322 | 0.736168 |
+
 ### Cross-dataset
 
 | Selection | Threshold | Precision | Recall | F1 |

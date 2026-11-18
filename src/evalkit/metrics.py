@@ -49,11 +49,39 @@ def expected_calibration_error(
     return float(ece)
 
 
+def production_precision(
+    precision: float, recall: float, n_pos: int, n_neg: int, base_rate: float
+) -> dict[str, float]:
+    """Return production-base-rate precision/recall/F1 for an operating point."""
+    tpr = float(recall)
+    if precision <= 0:
+        fpr = 1.0 if tpr > 0 else 0.0
+    elif precision >= 1:
+        fpr = 0.0
+    elif n_neg > 0:
+        fpr = (tpr * n_pos * (1.0 / precision - 1.0)) / n_neg
+    else:
+        fpr = 0.0
+    denom = tpr * base_rate + fpr * (1.0 - base_rate)
+    pp = (tpr * base_rate) / denom if denom > 0 else 0.0
+    production_f1 = 2 * pp * tpr / (pp + tpr) if (pp + tpr) > 0 else 0.0
+    return {
+        "tpr": tpr,
+        "fpr": float(fpr),
+        "production_precision": float(pp),
+        "production_f1": float(production_f1),
+    }
+
+
 def sweep_thresholds(
     y_true: np.ndarray,
     proba: np.ndarray,
     precision_floor: float | None = None,
     recall_floor: float | None = None,
+    *,
+    base_rate: float | None = None,
+    n_pos: int = 0,
+    n_neg: int = 0,
 ) -> dict[str, dict[str, float]]:
     """Find the best F1 threshold and optional precision/recall-constrained thresholds."""
     prec, rec, thr = precision_recall_curve(y_true, proba)
@@ -90,6 +118,15 @@ def sweep_thresholds(
                 "recall": float(rec[j]),
                 "f1": float(f1[j]),
             }
+    if base_rate is not None:
+        for operating_point in out.values():
+            operating_point["production"] = production_precision(
+                operating_point["precision"],
+                operating_point["recall"],
+                n_pos,
+                n_neg,
+                base_rate,
+            )
     return out
 
 
@@ -125,7 +162,15 @@ def evaluate(
         "confusion_matrix": {"tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp)},
         "confusion_matrix_normalized": cm_norm.tolist(),
         "classification_report": report,
-        "threshold_sweep": sweep_thresholds(y_true, proba, precision_floor, recall_floor),
+        "threshold_sweep": sweep_thresholds(
+            y_true,
+            proba,
+            precision_floor,
+            recall_floor,
+            base_rate=base_rate,
+            n_pos=int((y_true == 1).sum()),
+            n_neg=int((y_true == 0).sum()),
+        ),
     }
     if daily_flows is not None and base_rate is not None:
         pos_day = daily_flows * base_rate

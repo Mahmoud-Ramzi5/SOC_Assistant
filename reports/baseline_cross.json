@@ -58,19 +58,37 @@
       "threshold": 0.0,
       "precision": 0.45027358620187996,
       "recall": 1.0,
-      "f1": 0.6209498545458598
+      "f1": 0.6209498545458598,
+      "production": {
+        "tpr": 1.0,
+        "fpr": 0.9999999999999998,
+        "production_precision": 0.0010000000000000002,
+        "production_f1": 0.001998001998001999
+      }
     },
     "precision_floor_optimal": {
       "threshold": 0.21,
       "precision": 0.8601553829078802,
       "recall": 0.01391107680709375,
-      "f1": 0.027379354200522853
+      "f1": 0.027379354200522853,
+      "production": {
+        "tpr": 0.01391107680709375,
+        "fpr": 0.0018525052928722655,
+        "production_precision": 0.007460767138523855,
+        "production_f1": 0.009712526908575754
+      }
     },
     "recall_floor_optimal": {
       "threshold": 0.0,
       "precision": 0.45027358620187996,
       "recall": 1.0,
-      "f1": 0.6209498545458598
+      "f1": 0.6209498545458598,
+      "production": {
+        "tpr": 1.0,
+        "fpr": 0.9999999999999998,
+        "production_precision": 0.0010000000000000002,
+        "production_f1": 0.001998001998001999
+      }
     }
   },
   "projection": {
@@ -87,7 +105,7 @@
     "data_sha256": "19ba5e0126492e7c4960ceb7d076e173a3fca3adec529db455cbed006dce2a3f",
     "sklearn": "1.6.1",
     "python": "3.12.3",
-    "generated_at_utc": "2026-11-18T18:50:00Z",
+    "generated_at_utc": "2026-11-18T19:52:14Z",
     "model_classes": [
       "0",
       "1"
