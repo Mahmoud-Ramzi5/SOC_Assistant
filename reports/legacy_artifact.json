@@ -1,0 +1,7 @@
+{
+  "status": "skipped",
+  "comparable": false,
+  "model_path": "/home/ubuntu/SOC_Assistant_KE/models/soc_model.joblib",
+  "reason": "Legacy artifact was not usable by the unchanged evaluation harness under sklearn==1.6.1; no legacy metrics were produced.",
+  "error_verbatim": "Traceback (most recent call last):\n  File \"/tmp/run_harness_parquet.py\", line 6, in <module>\n    sys.exit(cli.main(sys.argv[1:]))\n             ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/SOC_Assistant_KE/src/evalkit/cli.py\", line 99, in main\n    pos_idx, classes = resolve_positive(pipe.classes_, args.positive_label)\n                                        ^^^^^^^^^^^^^\nAttributeError: 'dict' object has no attribute 'classes_'\n"
+}
