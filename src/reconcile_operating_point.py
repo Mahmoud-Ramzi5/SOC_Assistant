@@ -1,6 +1,7 @@
 """Reconcile high-threshold operating points for the committed baseline model."""
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
@@ -29,9 +30,17 @@ DAILY_FLOWS = 10_000_000
 PRODUCTION_FLOOR = 0.70
 
 
-def main() -> None:
-    pipe = joblib.load(MODEL_PATH)
-    frame = pd.read_parquet(DATA_PATH)
+def main(argv=None) -> None:
+    parser = argparse.ArgumentParser(description="Reconcile high-threshold operating points.")
+    parser.add_argument("--model", default=str(MODEL_PATH))
+    parser.add_argument("--data", default=str(DATA_PATH))
+    parser.add_argument("--out", default=str(OUT_PATH))
+    args = parser.parse_args(argv)
+    model_path = Path(args.model)
+    data_path = Path(args.data)
+    out_path = Path(args.out)
+    pipe = joblib.load(model_path)
+    frame = pd.read_parquet(data_path)
     y = frame["label"].astype(int).to_numpy()
     proba = pipe.predict_proba(frame[FEATURES])[:, 1]
     observed_high = sorted(float(x) for x in np.unique(proba[proba >= 0.98]))
@@ -98,8 +107,8 @@ def main() -> None:
     print(f"max_production_recall_threshold={best_recall['threshold']:.12f}")
     print(f"max_production_precision_floor_threshold={best_precision_floor['threshold']:.12f}")
     report = {
-        "model": str(MODEL_PATH),
-        "data": str(DATA_PATH),
+        "model": str(model_path),
+        "data": str(data_path),
         "base_rate": BASE_RATE,
         "daily_flows": DAILY_FLOWS,
         "production_precision_floor": PRODUCTION_FLOOR,
@@ -110,7 +119,7 @@ def main() -> None:
         "production_recall_optimal": best_recall,
         "production_precision_floor_optimal": best_precision_floor,
     }
-    OUT_PATH.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

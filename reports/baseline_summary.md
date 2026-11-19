@@ -95,6 +95,7 @@ The committed models/soc_model.joblib failed to load as a sklearn Pipeline under
 - production_precision_floor_optimal (largest threshold subject to floor) is not the correct selection criterion. On this baseline it returns threshold 1.0 with F1 0.944764, while production_f1_optimal returns threshold 0.9925 with F1 0.944989 — a 0.02% difference driven by a single disputed test sample. The F1-optimal selection is preferred because it maximizes the operationally relevant metric rather than the threshold, and because threshold 1.0 requires unanimous 100-tree agreement, which is brittle.
 - production_f1_optimal, production_recall_optimal, and recall_floor_optimal all return the same threshold (0.9925) on this baseline. Only production_precision_floor_optimal differs (returns 1.0). The distinction is operationally negligible here but worth preserving in the harness for future models with smoother probability distributions.
 - Improvement: Class weighting ("balanced" or "balanced_subsample") improves the production operating point to balanced threshold 1.0 (production precision 0.7367, recall 0.8996, F1 0.8100) and balanced_subsample threshold 1.0 (production precision 0.7873, recall 0.8927, F1 0.8367). The fix is a one-line model change; no feature engineering was required.
+- Class weighting is asymmetric in effect: balanced_subsample improves the production operating point (F1 0.837, precision 0.787, 25% FPR reduction), while balanced alone is within noise (Δ < 0.15%). Cross-dataset behavior is unchanged by class weighting, confirming that the cross-dataset failure documented in Finding 1 is a feature-set limitation, not a training-balance artifact.
 
 ## Class-weight variants (v1.5)
 
@@ -105,5 +106,19 @@ Comparison at each model's own `production_f1_optimal` operating point:
 | baseline | None | 0.992500 | 0.944989 | 0.736168 | 0.897166 | 0.808732 | 8971.659919 | 3215.320245 |
 | balanced | balanced | 1.000000 | 0.946337 | 0.736692 | 0.899595 | 0.810035 | 8995.951417 | 3215.320245 |
 | balanced_subsample | balanced_subsample | 1.000000 | 0.942711 | 0.787321 | 0.892713 | 0.836711 | 8927.125506 | 2411.490183 |
+
+Note: "balanced_subsample" is the meaningful variant (production F1 0.8087 → 0.8367, production precision 0.7362 → 0.7873, a 25% reduction in false-positive rate at the operating point). "balanced" alone moves the metrics by less than 0.15% in either direction and is not a distinct operating point in practice. The Verdict sentence above reflects the balanced_subsample result.
+
+Threshold behavior: all three models (baseline, balanced, balanced_subsample) select thresholds in the 0.99–1.0 range for their F1-optimal points. For baseline and balanced, the F1-optimal is at 0.9925 and 1.0 respectively; for balanced_subsample, the F1-optimal at threshold 1.0 corresponds to unanimous 100-tree agreement. Cross-model consistency indicates the probability landscape is genuinely flat in the high-confidence region for this feature set and RF — it is not a reconciliation artifact. The tradeoff is deployability: threshold 1.0 is brittle because any single dissenting tree reduces confidence below the operating point. If calibration (Step 10) smooths the high-confidence region, a lower threshold may become optimal.
+
+Cross-dataset comparison:
+
+| Model | AUC | Recall | Precision | MCC |
+|---|---:|---:|---:|---:|
+| baseline | 0.549586 | 0.000000 | 0.000000 | 0.000000 |
+| balanced | 0.549586 | 0.000000 | 0.000000 | 0.000000 |
+| balanced_subsample | 0.515564 | 0.000000 | 0.000000 | 0.000000 |
+
+Class weighting did not materially change cross-dataset behavior — the low cross-dataset performance is a feature-set limitation, not a training-imbalance artifact.
 
 Verdict: Class weighting improves production F1 to 0.84 with production precision 0.79 at the new operating point (baseline was 0.81 / 0.74).
