@@ -1,0 +1,37 @@
+{
+  "baseline": {
+    "n_unique_probabilities": 192,
+    "f1_optimal_threshold": 0.86,
+    "f1_at_optimal": 0.971038477451386,
+    "f1_range_near_optimal": 0.0018899788911227455,
+    "flat_interval_width": 0.7558333333333334
+  },
+  "balanced_subsample": {
+    "n_unique_probabilities": 192,
+    "f1_optimal_threshold": 0.6900754205842713,
+    "f1_at_optimal": 0.9709135600163867,
+    "f1_range_near_optimal": 0.0018960304607406053,
+    "flat_interval_width": 0.7549737585602363
+  },
+  "lr": {
+    "n_unique_probabilities": 13905,
+    "f1_optimal_threshold": 0.7158267098885118,
+    "f1_at_optimal": 0.8084422110552764,
+    "f1_range_near_optimal": 0.04530379506711946,
+    "flat_interval_width": 0.11410153892643726
+  },
+  "hgb": {
+    "n_unique_probabilities": 1811,
+    "f1_optimal_threshold": 0.8427213254628289,
+    "f1_at_optimal": 0.975619750051219,
+    "f1_range_near_optimal": 0.0017635409008922576,
+    "flat_interval_width": 0.4246704536776593
+  },
+  "xgb": {
+    "n_unique_probabilities": 2395,
+    "f1_optimal_threshold": 0.6227420568466187,
+    "f1_at_optimal": 0.9768668831168831,
+    "f1_range_near_optimal": 0.005745592537317212,
+    "flat_interval_width": 0.302199125289917
+  }
+}

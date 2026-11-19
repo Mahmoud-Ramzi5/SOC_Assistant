@@ -119,6 +119,7 @@ Baseline model reference (superseded): the earlier ### Deployment recommendation
 - Improvement: Class weighting ("balanced" or "balanced_subsample") improves the production operating point to balanced threshold 1.0 (production precision 0.7367, recall 0.8996, F1 0.8100) and balanced_subsample threshold 1.0 (production precision 0.7873, recall 0.8927, F1 0.8367). The fix is a one-line model change; no feature engineering was required.
 - Class weighting is asymmetric in effect: balanced_subsample improves the production operating point (F1 0.837, precision 0.787, 25% FPR reduction), while balanced alone is within noise (Δ < 0.15%). Cross-dataset behavior is unchanged by class weighting, confirming that the cross-dataset failure documented in Finding 1 is a feature-set limitation, not a training-balance artifact.
 - Calibration improves probability interpretability: isotonic reduces in-domain ECE from 0.0051 to 0.0016 and Brier from 0.00745 to 0.00686; Platt reduces ECE to 0.0031 but increases Brier to 0.00861. Isotonic is recommended for the analyst-facing UI. The 3e-6 AUC delta introduced by isotonic is a tie-creation artifact (piecewise-constant transformation), not a detection-metric change; the F1-optimal operating point is preserved at the calibrated threshold. Cross-dataset behavior is unchanged by either calibrator. The threshold-1.0 brittleness remains unresolved and requires a model class change, not a calibration adjustment.
+- GBM models outperform RF on in-domain production F1 (XGBoost, production F1 0.931, production precision 1.000 vs 0.837, 0.787). The classifier class was the in-domain bottleneck.
 
 ## Class-weight variants (v1.5)
 
@@ -183,3 +184,37 @@ Cross-dataset with calibration:
 Calibration does not improve cross-dataset transfer, as expected from a monotonic transformation.
 
 Recommended calibrator: isotonic — lower ECE and Brier than Platt, and cross-dataset AUC is essentially identical. The AUC delta of 3e-6 is a tie-creation artifact, not a detection change.
+
+## Model-class comparison (v2 Path A)
+
+All models trained on the same `train.parquet`, same preprocessor, same class-balancing intent. Only the classifier class differs.
+
+| Model | Class | ECE | Brier | AUC | Prod-F1-opt threshold | Test F1 | Production precision | Production recall | Production F1 | TP/day | FP/day |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| balanced_subsample (reference) | RF | 0.005069 | 0.007446 | 0.997524 | 1.000000 | 0.942711 | 0.787321 | 0.892713 | 0.836711 | 8927.126 | 2411.490 |
+| lr | LogReg | 0.155300 | 0.098652 | 0.912542 | 0.988310 | 0.122387 | 1.000000 | 0.065182 | 0.122387 | 651.822 | 0.000 |
+| hgb | HistGB | 0.011480 | 0.008501 | 0.999376 | 0.990083 | 0.925620 | 1.000000 | 0.861538 | 0.925620 | 8615.385 | 0.000 |
+| xgb | XGBoost | 0.014963 | 0.009208 | 0.999273 | 0.974600 | 0.931430 | 1.000000 | 0.871660 | 0.931430 | 8716.599 | 0.000 |
+
+Cross-dataset:
+
+| Model | Cross-dataset AUC | Cross-dataset recall | Cross-dataset precision | Cross-dataset MCC |
+|---|---:|---:|---:|---:|
+| balanced_subsample (reference) | 0.515564 | 0.000000 | 0.000000 | 0.000000 |
+| lr | 0.596141 | 0.000377 | 0.094170 | -0.030414 |
+| hgb | 0.591460 | 0.000862 | 0.657534 | 0.010122 |
+| xgb | 0.617595 | 0.009316 | 0.816038 | 0.052845 |
+
+Threshold brittleness (from `reports/threshold_brittleness.json`):
+
+| Model | Unique test probabilities | F1-optimal threshold | F1 range in [opt-0.1, opt] | Flat interval width |
+|---|---:|---:|---:|---:|
+| baseline | 192 | 0.860000 | 0.001890 | 0.755833 |
+| balanced_subsample | 192 | 0.690075 | 0.001896 | 0.754974 |
+| lr | 13905 | 0.715827 | 0.045304 | 0.114102 |
+| hgb | 1811 | 0.842721 | 0.001764 | 0.424670 |
+| xgb | 2395 | 0.622742 | 0.005746 | 0.302199 |
+
+Linear-model baseline: LogisticRegression reaches AUC 0.9125, MCC 0.627, and recall 0.851 but with precision 0.575 — a textbook linear-classifier signature on imbalanced data (high recall, low precision, no ability to exploit feature interactions). The 8.5-point AUC gap between LR and the tree models confirms that non-linearity is doing real work on this feature set; the 7 harmonized features are not linearly separable for attack detection. LR is retained as documented evidence that the problem requires a non-linear classifier; it is not a candidate for deployment.
+
+GBM models outperform RF on in-domain production F1 (XGBoost, production F1 0.931, production precision 1.000 vs 0.837, 0.787). The classifier class was the in-domain bottleneck.

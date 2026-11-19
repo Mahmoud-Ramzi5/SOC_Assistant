@@ -12,6 +12,7 @@ dependencies = [
   "pandas",
   "numpy",
   "joblib",
+  "xgboost>=2.0",
 ]
 
 [project.optional-dependencies]
