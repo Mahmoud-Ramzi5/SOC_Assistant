@@ -1,0 +1,75 @@
+{
+  "balanced_subsample": {
+    "production_f1_opt_threshold": 0.9973816029143898,
+    "false_positive_indices": [
+      955,
+      2112,
+      8560
+    ],
+    "n_tp": 2205,
+    "n_fp": 3,
+    "n_fn": 265,
+    "n_tn": 12425,
+    "production_precision": 0.998641304347826,
+    "max_allowable_fp_for_85pct": 1955918,
+    "passes_85pct_gate": true,
+    "at_threshold_minus_0_05": {
+      "threshold": 0.9473816029143898,
+      "recall": 0.9121457489878543,
+      "precision": 0.9977856510186005,
+      "production_f1": 0.788350727036414
+    },
+    "at_threshold_minus_0_1": {
+      "threshold": 0.8973816029143898,
+      "recall": 0.937246963562753,
+      "precision": 0.9961273666092944,
+      "production_f1": 0.7045131510882974
+    }
+  },
+  "hgb": {
+    "production_f1_opt_threshold": 0.9900834824162114,
+    "false_positive_indices": [],
+    "n_tp": 2128,
+    "n_fp": 0,
+    "n_fn": 342,
+    "n_tn": 12428,
+    "production_precision": 1.0,
+    "max_allowable_fp_for_85pct": 1887616,
+    "passes_85pct_gate": true,
+    "at_threshold_minus_0_05": {
+      "threshold": 0.9400834824162113,
+      "recall": 0.934412955465587,
+      "precision": 0.994398965962947,
+      "production_f1": 0.6272507575372074
+    },
+    "at_threshold_minus_0_1": {
+      "threshold": 0.8900834824162114,
+      "recall": 0.9574898785425101,
+      "precision": 0.9899539556299707,
+      "production_f1": 0.4927029647951011
+    }
+  },
+  "xgb": {
+    "production_f1_opt_threshold": 0.9745998382568359,
+    "false_positive_indices": [],
+    "n_tp": 2153,
+    "n_fp": 0,
+    "n_fn": 317,
+    "n_tn": 12428,
+    "production_precision": 1.0,
+    "max_allowable_fp_for_85pct": 1909792,
+    "passes_85pct_gate": true,
+    "at_threshold_minus_0_05": {
+      "threshold": 0.9245998382568359,
+      "recall": 0.9255060728744939,
+      "precision": 0.9943453675511091,
+      "production_f1": 0.6231346230667613
+    },
+    "at_threshold_minus_0_1": {
+      "threshold": 0.874599838256836,
+      "recall": 0.9477732793522268,
+      "precision": 0.9890156316011829,
+      "production_f1": 0.46945830539932554
+    }
+  }
+}

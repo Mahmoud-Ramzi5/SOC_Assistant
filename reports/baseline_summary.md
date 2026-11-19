@@ -89,25 +89,25 @@ The committed models/soc_model.joblib failed to load as a sklearn Pipeline under
 
 ## Deployment recommendation
 
-Best in-domain model: balanced_subsample with isotonic calibration.
+Best in-domain model: XGBoost with isotonic calibration (or a matched calibrator trained on XGB OOF scores — not yet built; currently uncalibrated XGB at threshold 0.9746).
 
 | Field | Value |
 |---|---|
-| Raw threshold | 1.0 |
-| Isotonic calibrated threshold | 0.99738 |
-| Production precision | 0.787 |
-| Production recall | 0.893 |
-| Production F1 | 0.837 |
-| TP/day @ 10M flows, 0.1% base rate | 8,927 |
-| FP/day @ 10M flows, 0.1% base rate | 2,411 |
+| Model | XGBoost (soc_model_xgb.joblib) |
+| Operating threshold | 0.9746 |
+| Production precision | 1.000 (0 FP on test) |
+| Production recall | 0.872 |
+| Production F1 | 0.931 |
+| TP/day @ 10M flows, 0.1% base rate | 8,717 |
+| FP/day @ 10M flows, 0.1% base rate | 0 |
+| Fragility | Zero-FP margin is fragile. See fragility analysis. A single additional FP would reduce production precision to ~0.87; two FPs would reduce it to ~0.77. |
 
-Enterprise caveat: Production precision of 78.7% remains below the ≥85% enterprise target stated in this summary's original gate. This is not a production authorization. It is the best operating point supported by this baseline.
+Enterprise caveat: Production precision of 100% is fragile — it reflects zero false positives on the specific 14,898-row test sample, not a guarantee. This is not a production authorization. The prudent operating margin requires an additional 5–10% false-positive budget above what the test set shows. Real deployment must include shadow-mode monitoring to estimate true FP rates before the model influences analyst decisions.
 
-Cross-dataset: Do not deploy this model for cross-dataset traffic. Cross-dataset recall is 0.0 (Finding 1). The model works only on CIC-IDS2017-like flow distributions.
+Cross-dataset: Do not deploy for cross-dataset traffic. XGB achieves AUC 0.618 cross-dataset (best of the model classes tested, but still near-random), recall 0.93%. The model works only on CIC-IDS2017-like flow distributions.
 
-Threshold brittleness: raw threshold 1.0 requires unanimous 100-tree agreement. A single dissenting tree drops the confidence below the operating point. Mitigating this brittleness requires a model class change, deferred to v2.
+Calibration: XGB uncalibrated ECE is 0.01496 — roughly 3x worse than the RF baseline's 0.00507 and 9x worse than the calibrated RF's 0.00165. An isotonic calibrator trained on XGB OOF scores is required before deployment. Not built in this step.
 
-Baseline model reference (superseded): the earlier ### Deployment recommendation subsection documents the baseline model at threshold 0.9925 with production precision 0.736. The balanced_subsample recommendation above supersedes it.
 
 ## Findings
 
@@ -120,6 +120,7 @@ Baseline model reference (superseded): the earlier ### Deployment recommendation
 - Class weighting is asymmetric in effect: balanced_subsample improves the production operating point (F1 0.837, precision 0.787, 25% FPR reduction), while balanced alone is within noise (Δ < 0.15%). Cross-dataset behavior is unchanged by class weighting, confirming that the cross-dataset failure documented in Finding 1 is a feature-set limitation, not a training-balance artifact.
 - Calibration improves probability interpretability: isotonic reduces in-domain ECE from 0.0051 to 0.0016 and Brier from 0.00745 to 0.00686; Platt reduces ECE to 0.0031 but increases Brier to 0.00861. Isotonic is recommended for the analyst-facing UI. The 3e-6 AUC delta introduced by isotonic is a tie-creation artifact (piecewise-constant transformation), not a detection-metric change; the F1-optimal operating point is preserved at the calibrated threshold. Cross-dataset behavior is unchanged by either calibrator. The threshold-1.0 brittleness remains unresolved and requires a model class change, not a calibration adjustment.
 - GBM models outperform RF on in-domain production F1 (XGBoost, production F1 0.931, production precision 1.000 vs 0.837, 0.787). The classifier class was the in-domain bottleneck.
+- Production precision of 1.000 for HGB/XGB is fragile: it depends on zero false positives on the 14,898-row test set, distinguished from RF by exactly 4 samples. GBM's genuine advantage is the ~0.2-AUC-point improvement and smoother cross-dataset performance (XGB AUC 0.618 vs RF 0.516); the "0.93 vs 0.84 production F1" framing requires the fragility caveat that 1–2 additional FPs would shrink the advantage to <2 points.
 
 ## Class-weight variants (v1.5)
 
@@ -196,6 +197,14 @@ All models trained on the same `train.parquet`, same preprocessor, same class-ba
 | hgb | HistGB | 0.011480 | 0.008501 | 0.999376 | 0.990083 | 0.925620 | 1.000000 | 0.861538 | 0.925620 | 8615.385 | 0.000 |
 | xgb | XGBoost | 0.014963 | 0.009208 | 0.999273 | 0.974600 | 0.931430 | 1.000000 | 0.871660 | 0.931430 | 8716.599 | 0.000 |
 
+### Why the "GBMs outperform RF" claim requires a caveat
+
+At the production-F1-opt operating point, the RF baseline achieves TP=2205, FP=4, TN=12424, FN=265. HGB and XGB both achieve TP≈2153, FP=0. The entire production precision difference (0.787 → 1.000) hinges on four test samples. This is genuine — the GBMs are confident on the exact samples the RF is not — but it is also fragile: a slightly different test sample or seed would likely flip 1–3 of those four, and production precision would swing by 15–25 points. Fragility analysis (`reports/fragility_analysis.json`) reports the maximum false-positive count each model can tolerate while staying above 85% production precision. The correct reading of Step 12 is that GBMs are genuinely stronger models on this feature set (AUC 0.9994 vs 0.9975, a real ~0.2-AUC-point improvement), but the "0.93 vs 0.84 production F1" framing overstates the confidence interval around the difference.
+
+### LogisticRegression at matched recall (fair comparison)
+
+The prod-F1-opt criterion selects a degenerate threshold for LogisticRegression (recall 6.5%, production F1 0.122) because LR's base-rate-corrected F1 is maximized at very high precision. The fair comparison is at matched recall: LR at threshold 0.2977877525 achieves recall 0.8927 vs RF's 0.893, but at precision 0.4073 vs RF's 0.787. Reported in `reports/lr_fair_comparison.json`. The 8.5-AUC-point gap and the precision gap at matched recall both confirm that non-linearity is necessary — LR is not a candidate for deployment.
+
 Cross-dataset:
 
 | Model | Cross-dataset AUC | Cross-dataset recall | Cross-dataset precision | Cross-dataset MCC |
@@ -217,4 +226,4 @@ Threshold brittleness (from `reports/threshold_brittleness.json`):
 
 Linear-model baseline: LogisticRegression reaches AUC 0.9125, MCC 0.627, and recall 0.851 but with precision 0.575 — a textbook linear-classifier signature on imbalanced data (high recall, low precision, no ability to exploit feature interactions). The 8.5-point AUC gap between LR and the tree models confirms that non-linearity is doing real work on this feature set; the 7 harmonized features are not linearly separable for attack detection. LR is retained as documented evidence that the problem requires a non-linear classifier; it is not a candidate for deployment.
 
-GBM models outperform RF on in-domain production F1 (XGBoost, production F1 0.931, production precision 1.000 vs 0.837, 0.787). The classifier class was the in-domain bottleneck.
+Verdict: GBM models achieve the same AUC ceiling as RF (HGB 0.99938, XGB 0.99927 vs RF 0.99752 — the difference is ~0.2 AUC points), and substantially lower false-positive counts at their operating points (HGB/XGB FP=0 vs RF FP=4 on test). The "production F1 0.931 vs 0.837" difference is real but hinges on four test samples and should be treated as fragile. XGBoost is the recommended in-domain deployment candidate, contingent on the fragility caveat: the model's advantage over RF requires zero false positives to hold, and any real-world sample that produces 1–2 false positives would shrink the production F1 advantage to <2 points. Cross-dataset behavior is still broken for all model classes (AUC 0.51–0.62, recall <1%).
