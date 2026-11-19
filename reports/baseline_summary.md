@@ -49,7 +49,7 @@ Precision at production base rate: 14.82% (9668 / 65132) — the test-set precis
 
 The precision_floor_optimal row is worse in production (3.4%) than the default threshold (14.8%). This is a base-rate artifact: the sweep's precision_floor constraint applies to test-set precision, and the test set's 16.6% attack rate lets a threshold as low as 0.014 satisfy it while flagging nearly all traffic as attack. Test-set precision is not a valid proxy for production precision; the constraint should be applied to the production-base-rate precision directly.
 
-### Deployment recommendation
+### Deployment recommendation (baseline model — superseded)
 
 | Selection | Threshold | Production precision | Production recall | Production F1 | TP/day | FP/day |
 |---|---:|---:|---:|---:|---:|---:|
@@ -87,6 +87,28 @@ The committed models/soc_model.joblib failed to load as a sklearn Pipeline under
 - Split is stratified, not temporal, per the notebook audit.
 - No hyperparameter tuning or added features were used.
 
+## Deployment recommendation
+
+Best in-domain model: balanced_subsample with isotonic calibration.
+
+| Field | Value |
+|---|---|
+| Raw threshold | 1.0 |
+| Isotonic calibrated threshold | 0.99738 |
+| Production precision | 0.787 |
+| Production recall | 0.893 |
+| Production F1 | 0.837 |
+| TP/day @ 10M flows, 0.1% base rate | 8,927 |
+| FP/day @ 10M flows, 0.1% base rate | 2,411 |
+
+Enterprise caveat: Production precision of 78.7% remains below the ≥85% enterprise target stated in this summary's original gate. This is not a production authorization. It is the best operating point supported by this baseline.
+
+Cross-dataset: Do not deploy this model for cross-dataset traffic. Cross-dataset recall is 0.0 (Finding 1). The model works only on CIC-IDS2017-like flow distributions.
+
+Threshold brittleness: raw threshold 1.0 requires unanimous 100-tree agreement. A single dissenting tree drops the confidence below the operating point. Mitigating this brittleness requires a model class change, deferred to v2.
+
+Baseline model reference (superseded): the earlier ### Deployment recommendation subsection documents the baseline model at threshold 0.9925 with production precision 0.736. The balanced_subsample recommendation above supersedes it.
+
 ## Findings
 
 - Cross-dataset generalization: the CIC-trained model detects 0 of 55,711 UNSW attack flows (recall 0.0, MCC 0.0). Cross-dataset transfer is not established by this baseline.
@@ -96,6 +118,7 @@ The committed models/soc_model.joblib failed to load as a sklearn Pipeline under
 - production_f1_optimal, production_recall_optimal, and recall_floor_optimal all return the same threshold (0.9925) on this baseline. Only production_precision_floor_optimal differs (returns 1.0). The distinction is operationally negligible here but worth preserving in the harness for future models with smoother probability distributions.
 - Improvement: Class weighting ("balanced" or "balanced_subsample") improves the production operating point to balanced threshold 1.0 (production precision 0.7367, recall 0.8996, F1 0.8100) and balanced_subsample threshold 1.0 (production precision 0.7873, recall 0.8927, F1 0.8367). The fix is a one-line model change; no feature engineering was required.
 - Class weighting is asymmetric in effect: balanced_subsample improves the production operating point (F1 0.837, precision 0.787, 25% FPR reduction), while balanced alone is within noise (Δ < 0.15%). Cross-dataset behavior is unchanged by class weighting, confirming that the cross-dataset failure documented in Finding 1 is a feature-set limitation, not a training-balance artifact.
+- Calibration improves probability interpretability: isotonic reduces in-domain ECE from 0.0051 to 0.0016 and Brier from 0.00745 to 0.00686; Platt reduces ECE to 0.0031 but increases Brier to 0.00861. Isotonic is recommended for the analyst-facing UI. The 3e-6 AUC delta introduced by isotonic is a tie-creation artifact (piecewise-constant transformation), not a detection-metric change; the F1-optimal operating point is preserved at the calibrated threshold. Cross-dataset behavior is unchanged by either calibrator. The threshold-1.0 brittleness remains unresolved and requires a model class change, not a calibration adjustment.
 
 ## Class-weight variants (v1.5)
 
@@ -125,21 +148,31 @@ Verdict: Class weighting improves production F1 to 0.84 with production precisio
 
 ## Calibration (v1.5)
 
-| Model | ECE | Brier | AUC | Test F1 @ F1-optimal | Production precision | Production recall | Production F1 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| balanced_subsample (uncalibrated) | 0.005069 | 0.007446 | 0.997524 | 0.970914 | 0.221311 | 0.959514 | 0.359665 |
-| + isotonic | 0.001649 | 0.006859 | 0.997527 | 0.970715 | 0.217282 | 0.959514 | 0.354327 |
-| + Platt | 0.003052 | 0.008611 | 0.997524 | 0.970914 | 0.221311 | 0.959514 | 0.359665 |
+| Model | ECE | Brier | AUC | Threshold (calibrated) | Test F1 @ prod-F1-opt | Production precision | Production recall | Production F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| balanced_subsample (uncalibrated) | 0.005069 | 0.007446 | 0.997524 | 1.000000 | 0.942710 | 0.787321 | 0.892713 | 0.836711 |
+| + isotonic | 0.001649 | 0.006859 | 0.997527 | 0.997382 | 0.942710 | 0.787321 | 0.892713 | 0.836711 |
+| + Platt | 0.003052 | 0.008611 | 0.997524 | 0.985093 | 0.942710 | 0.787321 | 0.892713 | 0.836711 |
 
-**Calibration quality:** Isotonic reduces ECE by 3x (0.0051 → 0.0016) and Brier by 8% (0.00745 → 0.00686). Platt reduces ECE by 1.6x but **increases Brier** (0.00745 → 0.00861) — a known Platt failure mode when the base classifier's probability distribution is not logistic-shaped. On calibration metrics alone, isotonic is the recommended method.
+Calibration quality: Isotonic reduces in-domain ECE 3x (0.00507 → 0.00165) and Brier 8% (0.00745 → 0.00686). Platt reduces ECE to 0.00305 but increases Brier (0.00745 → 0.00861) — a known Platt failure mode when the base classifier's probability distribution is not logistic-shaped. On calibration metrics alone, isotonic is the recommended method.
 
-**Operating point preservation:** Platt is strictly monotonic, so AUC is unchanged (delta 0.0) and the F1-optimal operating point classifies the same set of samples. Isotonic is piecewise-constant (monotonic but not strictly monotonic), so it creates ties when distinct raw probabilities map to the same calibrated value. This changes AUC by 3.0e-6 and may shift the F1-optimal calibrated threshold to a raw-equivalent that differs from 1.0. The diagnostic in `reports/calibrator_response.json` reports the exact mapping.
+Operating point preservation: at the production-F1-optimal operating point, all three variants produce identical detection metrics (production precision 0.7873, recall 0.8927, F1 0.8367) because calibration is a monotonic transformation. The calibrated thresholds differ (isotonic 0.99738, Platt 0.98509, uncalibrated 1.0) but all correspond to the same raw decision boundary. Platt is strictly monotonic, so AUC is byte-identical (delta 0.0). Isotonic is piecewise-constant, so it creates ties when distinct raw values collapse to the same calibrated value; that produces a 3.0e-6 AUC delta — an arithmetic artifact of tie-handling in AUC computation, not a detection change.
 
-**High-confidence region behavior:** The raw probabilities in [0.95, 1.0] map under isotonic as `0.95→0.945606694561, 0.953394071886→0.945606694561, 0.958392317363→0.945606694561, 0.96→0.945606694561, 0.962832752951→0.945606694561, 0.966248159567→0.945606694561, 0.97→0.945606694561, 0.973259491730→0.945606694561, 0.973415683233→0.945606694561, 0.975343343525→0.945606694561, 0.977793657886→0.945606694561, 0.98→0.945606694561, 0.986523117199→0.945606694561, 0.99→0.977064220183, 1.0→0.997381602914` and under Platt as `0.95→0.975989270606, 0.953394071886→0.976750303751, 0.958392317363→0.977828327834, 0.96→0.978164575503, 0.962832752951→0.978744955198, 0.966248159567→0.979424666240, 0.97→0.980146812716, 0.973259491730→0.980753991152, 0.973415683233→0.980782624918, 0.975343343525→0.981132592216, 0.977793657886→0.981568435796, 0.98→0.981952421000, 0.986523117199→0.983042327084, 0.99→0.983596561043, 1.0→0.985093193222`. Isotonic collapses the lower 13 high-confidence raw values into one calibrated value, creating deployment ambiguity at the high end; Platt preserves distinctions.
+Isotonic tie-creation in the high-confidence region: isotonic maps 13 of the 15 observed raw probability values in [0.95, 1.0] to a single calibrated value (0.9456), retaining distinct mappings only for raw 0.99 (→ 0.9771) and raw 1.0 (→ 0.9974). This means that, for analyst-facing displays, raw probabilities 0.95 through 0.987 will all render as "94.6%" — losing distinction in the region where analysts most need to trust it. Platt preserves distinctions throughout (0.976 to 0.985). If the UI displays the calibrated probability directly, isotonic's tie-creation may be more confusing to analysts than uncalibrated raw probability was. The trade-off is that the raw probabilities were themselves misleading (0.99 means "99% of trees voted" not "99% empirical attack rate"). The recommended path is: use isotonic for the ECE benefit, but display the raw probability alongside the calibrated one so the analyst sees both the "model confidence" and the "empirical likelihood" — neither alone is sufficient.
 
-**Not fixed by calibration:** the threshold-1.0 brittleness (unanimous 100-tree agreement) is a property of the RF leaf-fraction granularity, not the probability scale. Fixing it requires a model class change, deferred to v2.
+Test-F1-optimal operating point (not for deployment):
 
-**Cross-dataset with calibration:**
+| Model | Threshold | Test F1 | Production precision | Production F1 |
+|---|---|---:|---:|---:|
+| uncalibrated | 0.68 raw | 0.9709 | 0.2213 | 0.3597 |
+| isotonic | 0.4366 calibrated / 0.68 raw | 0.9707 | 0.2173 | 0.3543 |
+| Platt | 0.7647 calibrated / 0.69 raw | 0.9709 | 0.2213 | 0.3597 |
+
+This operating point maximizes test-set F1 but sacrifices 21 points of production precision for 2 points of test F1 gain. It is not the operating point to deploy. The deployment-appropriate threshold is the production-F1-optimal shown in the table above.
+
+Not fixed by calibration: the threshold-1.0 brittleness (unanimous 100-tree agreement) is a property of the RF leaf-fraction granularity, not the probability scale. Fixing it requires a model class change, deferred to v2.
+
+Cross-dataset with calibration:
 
 | Model | Cross-dataset AUC | Cross-dataset recall |
 |---|---:|---:|
@@ -149,6 +182,4 @@ Verdict: Class weighting improves production F1 to 0.84 with production precisio
 
 Calibration does not improve cross-dataset transfer, as expected from a monotonic transformation.
 
-**Recommended calibrator:** isotonic — lower ECE and Brier than Platt, and cross-dataset AUC is essentially identical. The AUC delta of 3e-6 is a tie-creation artifact, not a detection change.
-
-- Calibration improves probability interpretability: isotonic reduces in-domain ECE from 0.0051 to 0.0016 and Brier from 0.00745 to 0.00686; Platt reduces ECE to 0.0031 but increases Brier to 0.00861. Isotonic is recommended for the analyst-facing UI. The 3e-6 AUC delta introduced by isotonic is a tie-creation artifact (piecewise-constant transformation), not a detection-metric change; the F1-optimal operating point is preserved at the calibrated threshold. Cross-dataset behavior is unchanged by either calibrator. The threshold-1.0 brittleness remains unresolved and requires a model class change, not a calibration adjustment.
+Recommended calibrator: isotonic — lower ECE and Brier than Platt, and cross-dataset AUC is essentially identical. The AUC delta of 3e-6 is a tie-creation artifact, not a detection change.
