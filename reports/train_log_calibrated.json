@@ -1,0 +1,19 @@
+{
+  "base_model": "soc_model_balanced_subsample.joblib",
+  "base_model_sha256": "31c541f18f0d11e87ef6ab0dd665e6273eadf661fa79dfaaf63215c6554eacb9",
+  "calibration_set_size": 59589,
+  "oof_prediction_sha256": "5036c92d57606b8238b18faea18e7154ea0b3d73dcf2df471831f05d4c258719",
+  "calibrator_hashes": {
+    "isotonic": "e87ee18fe9415a217c859d7fad6c5bd277534d39a46c348273582bcdbdc471ab",
+    "platt": "eced2ed95b7463a58e13089383937ff11da18fa5e688577337eb976d4868312d"
+  },
+  "library_versions": {
+    "python": "3.12.3",
+    "scikit-learn": "1.6.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "joblib": "1.6.0"
+  },
+  "generated_at_utc": "2026-11-19T18:00:47.087064Z",
+  "warning": "Base model is trained on the full train.parquet; calibrator is fit on cross_val_predict OOF scores, which come from 5 models each trained on 80% of train.parquet. This is the standard calibration methodology; note it in the summary."
+}

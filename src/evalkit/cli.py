@@ -77,6 +77,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--daily-flows", type=int, default=None)
     ap.add_argument("--base-rate", type=float, default=None)
     ap.add_argument("--production-precision-floor", type=float, default=None)
+    ap.add_argument("--calibrator", default=None)
     ap.add_argument("--out", default="eval_report.json")
     ap.add_argument("--min-recall", type=float, default=None)
     ap.add_argument("--min-precision", type=float, default=None)
@@ -99,6 +100,12 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     pos_idx, classes = resolve_positive(pipe.classes_, args.positive_label)
     proba = pipe.predict_proba(df[expected])[:, pos_idx]
+    if args.calibrator is not None:
+        calibrator = joblib.load(args.calibrator)
+        if hasattr(calibrator, "predict_proba"):
+            proba = calibrator.predict_proba(proba.reshape(-1, 1))[:, 1]
+        else:
+            proba = calibrator.predict(proba)
 
     report = evaluate(
         y,
@@ -122,6 +129,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         "positive_class": classes[pos_idx],
         "features_used": expected,
     }
+    if args.calibrator is not None:
+        report["provenance"]["calibrator_path"] = os.path.abspath(args.calibrator)
+        report["provenance"]["calibrator_sha256"] = sha256(args.calibrator)
 
     with open(args.out, "w") as f:
         json.dump(report, f, indent=2)

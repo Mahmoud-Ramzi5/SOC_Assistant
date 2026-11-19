@@ -1,0 +1,128 @@
+{
+  "n_samples": 123727,
+  "class_balance": {
+    "neg": 68016,
+    "pos": 55711
+  },
+  "threshold": 0.5,
+  "auc_roc": 0.5155637797320304,
+  "brier": 0.44611558865866147,
+  "ece": 0.4454901728632683,
+  "mcc": 0.0,
+  "balanced_accuracy": 0.5,
+  "confusion_matrix": {
+    "tn": 68016,
+    "fp": 0,
+    "fn": 55711,
+    "tp": 0
+  },
+  "confusion_matrix_normalized": [
+    [
+      1.0,
+      0.0
+    ],
+    [
+      1.0,
+      0.0
+    ]
+  ],
+  "classification_report": {
+    "0": {
+      "precision": 0.54972641379812,
+      "recall": 1.0,
+      "f1-score": 0.7094496278873283,
+      "support": 68016.0
+    },
+    "1": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 55711.0
+    },
+    "accuracy": 0.54972641379812,
+    "macro avg": {
+      "precision": 0.27486320689906,
+      "recall": 0.5,
+      "f1-score": 0.3547248139436642,
+      "support": 123727.0
+    },
+    "weighted avg": {
+      "precision": 0.30219913002734194,
+      "recall": 0.54972641379812,
+      "f1-score": 0.3900031997089118,
+      "support": 123727.0
+    }
+  },
+  "threshold_sweep": {
+    "f1_optimal": {
+      "threshold": 0.003956497405817787,
+      "precision": 0.45027358620187996,
+      "recall": 1.0,
+      "f1": 0.6209498545458598,
+      "production": {
+        "tpr": 1.0,
+        "fpr": 0.9999999999999998,
+        "production_precision": 0.0010000000000000002,
+        "production_f1": 0.001998001998001999
+      }
+    },
+    "precision_floor_optimal": {
+      "threshold": 0.029673786472176705,
+      "precision": 0.8789808917197452,
+      "recall": 0.0074312074814668555,
+      "f1": 0.014737816382471253,
+      "production": {
+        "tpr": 0.0074312074814668555,
+        "fpr": 0.0008380381086803102,
+        "production_precision": 0.008798167525356197,
+        "production_f1": 0.00805711967468108
+      }
+    },
+    "recall_floor_optimal": {
+      "threshold": 0.003956497405817787,
+      "precision": 0.45027358620187996,
+      "recall": 1.0,
+      "f1": 0.6209498545458598,
+      "production": {
+        "tpr": 1.0,
+        "fpr": 0.9999999999999998,
+        "production_precision": 0.0010000000000000002,
+        "production_f1": 0.001998001998001999
+      }
+    },
+    "production_precision_floor_optimal": null,
+    "production_f1_optimal": null
+  },
+  "projection": {
+    "daily_flows": 10000000,
+    "base_rate": 0.001,
+    "true_positives_per_day": 0.0,
+    "false_positives_per_day": 0.0,
+    "total_alerts_per_day": 0.0
+  },
+  "provenance": {
+    "model_path": "/home/ubuntu/SOC_Assistant_KE/models/soc_model_balanced_subsample.joblib",
+    "model_sha256": "31c541f18f0d11e87ef6ab0dd665e6273eadf661fa79dfaaf63215c6554eacb9",
+    "data_path": "/home/ubuntu/SOC_Assistant_KE/data/processed/test_cross.parquet",
+    "data_sha256": "19ba5e0126492e7c4960ceb7d076e173a3fca3adec529db455cbed006dce2a3f",
+    "sklearn": "1.6.1",
+    "python": "3.12.3",
+    "generated_at_utc": "2026-11-19T18:12:02Z",
+    "model_classes": [
+      "0",
+      "1"
+    ],
+    "positive_class": "1",
+    "features_used": [
+      "flow_duration_seconds",
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes",
+      "src_mean_packet_bytes",
+      "dst_mean_packet_bytes"
+    ],
+    "calibrator_path": "/home/ubuntu/SOC_Assistant_KE/models/calibrator_platt.joblib",
+    "calibrator_sha256": "eced2ed95b7463a58e13089383937ff11da18fa5e688577337eb976d4868312d"
+  }
+}

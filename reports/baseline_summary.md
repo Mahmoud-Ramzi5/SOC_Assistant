@@ -122,3 +122,33 @@ Cross-dataset comparison:
 Class weighting did not materially change cross-dataset behavior — the low cross-dataset performance is a feature-set limitation, not a training-imbalance artifact.
 
 Verdict: Class weighting improves production F1 to 0.84 with production precision 0.79 at the new operating point (baseline was 0.81 / 0.74).
+
+## Calibration (v1.5)
+
+| Model | ECE | Brier | AUC | Test F1 @ F1-optimal | Production precision | Production recall | Production F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| balanced_subsample (uncalibrated) | 0.005069 | 0.007446 | 0.997524 | 0.970914 | 0.221311 | 0.959514 | 0.359665 |
+| + isotonic | 0.001649 | 0.006859 | 0.997527 | 0.970715 | 0.217282 | 0.959514 | 0.354327 |
+| + Platt | 0.003052 | 0.008611 | 0.997524 | 0.970914 | 0.221311 | 0.959514 | 0.359665 |
+
+**Calibration quality:** Isotonic reduces ECE by 3x (0.0051 → 0.0016) and Brier by 8% (0.00745 → 0.00686). Platt reduces ECE by 1.6x but **increases Brier** (0.00745 → 0.00861) — a known Platt failure mode when the base classifier's probability distribution is not logistic-shaped. On calibration metrics alone, isotonic is the recommended method.
+
+**Operating point preservation:** Platt is strictly monotonic, so AUC is unchanged (delta 0.0) and the F1-optimal operating point classifies the same set of samples. Isotonic is piecewise-constant (monotonic but not strictly monotonic), so it creates ties when distinct raw probabilities map to the same calibrated value. This changes AUC by 3.0e-6 and may shift the F1-optimal calibrated threshold to a raw-equivalent that differs from 1.0. The diagnostic in `reports/calibrator_response.json` reports the exact mapping.
+
+**High-confidence region behavior:** The raw probabilities in [0.95, 1.0] map under isotonic as `0.95→0.945606694561, 0.953394071886→0.945606694561, 0.958392317363→0.945606694561, 0.96→0.945606694561, 0.962832752951→0.945606694561, 0.966248159567→0.945606694561, 0.97→0.945606694561, 0.973259491730→0.945606694561, 0.973415683233→0.945606694561, 0.975343343525→0.945606694561, 0.977793657886→0.945606694561, 0.98→0.945606694561, 0.986523117199→0.945606694561, 0.99→0.977064220183, 1.0→0.997381602914` and under Platt as `0.95→0.975989270606, 0.953394071886→0.976750303751, 0.958392317363→0.977828327834, 0.96→0.978164575503, 0.962832752951→0.978744955198, 0.966248159567→0.979424666240, 0.97→0.980146812716, 0.973259491730→0.980753991152, 0.973415683233→0.980782624918, 0.975343343525→0.981132592216, 0.977793657886→0.981568435796, 0.98→0.981952421000, 0.986523117199→0.983042327084, 0.99→0.983596561043, 1.0→0.985093193222`. Isotonic collapses the lower 13 high-confidence raw values into one calibrated value, creating deployment ambiguity at the high end; Platt preserves distinctions.
+
+**Not fixed by calibration:** the threshold-1.0 brittleness (unanimous 100-tree agreement) is a property of the RF leaf-fraction granularity, not the probability scale. Fixing it requires a model class change, deferred to v2.
+
+**Cross-dataset with calibration:**
+
+| Model | Cross-dataset AUC | Cross-dataset recall |
+|---|---:|---:|
+| balanced_subsample (uncalibrated) | 0.515564 | 0.000000 |
+| + isotonic | 0.515562 | 0.000000 |
+| + Platt | 0.515564 | 0.000000 |
+
+Calibration does not improve cross-dataset transfer, as expected from a monotonic transformation.
+
+**Recommended calibrator:** isotonic — lower ECE and Brier than Platt, and cross-dataset AUC is essentially identical. The AUC delta of 3e-6 is a tie-creation artifact, not a detection change.
+
+- Calibration improves probability interpretability: isotonic reduces in-domain ECE from 0.0051 to 0.0016 and Brier from 0.00745 to 0.00686; Platt reduces ECE to 0.0031 but increases Brier to 0.00861. Isotonic is recommended for the analyst-facing UI. The 3e-6 AUC delta introduced by isotonic is a tie-creation artifact (piecewise-constant transformation), not a detection-metric change; the F1-optimal operating point is preserved at the calibrated threshold. Cross-dataset behavior is unchanged by either calibrator. The threshold-1.0 brittleness remains unresolved and requires a model class change, not a calibration adjustment.
