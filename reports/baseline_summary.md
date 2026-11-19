@@ -59,6 +59,10 @@ The precision_floor_optimal row is worse in production (3.4%) than the default t
 
 Recommended operating point: threshold 0.9925 (max production F1 subject to production precision >= 0.70). Do not deploy this model for cross-dataset traffic — see Finding 1.
 
+Production precision of 73.6% is below the enterprise-grade target of ≥85% stated in this summary's original gate. This is not a production authorization. It is the best operating point supported by this baseline on in-domain data, and it is the reference against which any v2 effort must improve.
+
+The three criteria production_f1_optimal, production_recall_optimal, and recall_floor_optimal converge on the same threshold (0.9925) because the model's probability landscape is flat in the high-confidence region — the difference between 0.9925 and 1.0 is a single disputed test sample (2216 vs 2215 TP, 0.02% F1). For this baseline, the choice among those criteria does not materially affect the recommended operating point. For a model with a smoother probability distribution, the criteria would diverge and the choice would matter.
+
 ### Cross-dataset
 
 | Selection | Threshold | Precision | Recall | F1 |
@@ -89,3 +93,4 @@ The committed models/soc_model.joblib failed to load as a sklearn Pipeline under
 - Production base-rate precision: at 0.1% base rate, the model's expected precision is 14.82%, yielding ~55k false positives per day against ~9.7k true positives at 10M daily flows.
 - Test-set precision does not transfer across base rates: precision_floor_optimal at threshold 0.014 has 87.5% test precision but 3.4% production precision because it flags nearly all flows as attack. Production-base-rate precision must be computed and applied directly; test-set precision alone is not a valid selection criterion.
 - production_precision_floor_optimal (largest threshold subject to floor) is not the correct selection criterion. On this baseline it returns threshold 1.0 with F1 0.944764, while production_f1_optimal returns threshold 0.9925 with F1 0.944989 — a 0.02% difference driven by a single disputed test sample. The F1-optimal selection is preferred because it maximizes the operationally relevant metric rather than the threshold, and because threshold 1.0 requires unanimous 100-tree agreement, which is brittle.
+- production_f1_optimal, production_recall_optimal, and recall_floor_optimal all return the same threshold (0.9925) on this baseline. Only production_precision_floor_optimal differs (returns 1.0). The distinction is operationally negligible here but worth preserving in the harness for future models with smoother probability distributions.
