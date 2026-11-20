@@ -40,6 +40,8 @@ def sha256(path: str, chunk: int = 1 << 20) -> str:
 def load_frame(path: str) -> pd.DataFrame:
     """Load a supported CSV, JSON Lines, or JSON data file."""
     p = path.lower()
+    if p.endswith(".parquet"):
+        return pd.read_parquet(path)
     if p.endswith(".csv"):
         return pd.read_csv(path)
     if p.endswith(".jsonl"):
