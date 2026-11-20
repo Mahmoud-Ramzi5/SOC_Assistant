@@ -50,10 +50,13 @@ def production_f1(y, proba, threshold):
     }, (int(tn), int(fp), int(fn), int(tp))
 
 
-def max_allowable_fp(tp):
-    tpr = tp / N_POS
-    max_fpr = (0.15 / 0.85) * (tpr / BASE_RATE) * (1 - BASE_RATE)
-    return int(np.floor(max_fpr * N_NEG))
+def max_allowable_fp(n_tp, n_fn, n_tn, n_fp):
+    n_neg = n_tn + n_fp
+    tp_rate = n_tp / (n_tp + n_fn)
+    fp_rate_max = tp_rate * 0.001 * 0.15 / (0.85 * 0.999)
+    max_fp = int(np.floor(fp_rate_max * n_neg))
+    assert 0 <= max_fp <= n_neg, (max_fp, n_neg, tp_rate, fp_rate_max)
+    return max_fp, fp_rate_max
 
 
 def main():
@@ -95,8 +98,10 @@ def main():
             "n_fn": fn,
             "n_tn": tn,
             "production_precision": operating["precision"],
-            "max_allowable_fp_for_85pct": max_allowable_fp(tp),
-            "passes_85pct_gate": fp <= max_allowable_fp(tp),
+            "max_allowable_fp_for_85pct": max_allowable_fp(tp, fn, tn, fp)[0],
+            "max_allowable_fp_as_daily_rate": max_allowable_fp(tp, fn, tn, fp)[1] * DAILY_FLOWS * (1 - 0.001),
+            "max_allowable_fp_as_daily_rate_label": "false positives per day at 10M flows, 0.1% base rate",
+            "passes_85pct_gate": fp <= max_allowable_fp(tp, fn, tn, fp)[0],
             **at_minus,
         }
     out_path = ROOT / "reports" / "fragility_analysis.json"
