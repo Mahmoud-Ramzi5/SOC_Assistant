@@ -2,7 +2,7 @@
 
 ## Executive summary
 
-Path B tested two hypotheses — categorical feature harmonization and numeric feature expansion — to determine whether either could bridge the CIC↔UNSW cross-dataset gap. Both failed. The 7-feature schema from v1 remains the best cross-dataset signal available from these datasets. Path C (combined-data training) must use domain-adaptation techniques rather than naive merging, because the v2b result demonstrates that adding domain-asymmetric features degrades cross-dataset performance.
+Path B tested two hypotheses — categorical feature harmonization and numeric feature expansion — to determine whether either could bridge the CIC↔UNSW cross-dataset gap. Both failed: categorical features are unusable due to asymmetric coverage (protocol 0%/0%, service 81%/40%, state 51%/99%), and numeric features actively degrade cross-dataset performance (AUC −0.056, recall −67%) while providing negligible in-domain benefit (+0.008 F1, within noise). The 7-feature schema from v1 remains the best cross-dataset signal available from these datasets.
 
 ## Categorical audit summary
 
@@ -60,7 +60,7 @@ From `data/processed/v2b/split_manifest.json`:
 
 ## Verdict
 
-**Numeric expansion is neutral:** cross-dataset AUC does not improve; it decreases by 0.05578, while in-domain production F1 improves by 0.00826. Under the supplied three-option logic, the measured cross-dataset change is worse than the neutral improvement bands, so the expansion does not bridge the cross-dataset gap and Path C is required.
+Numeric expansion fails (actively degrades cross-dataset performance): cross-dataset AUC decreases by 0.05578 (from 0.61759 to 0.56182), and cross-dataset recall drops by approximately 67% (0.93% to 0.26%). In-domain production F1 improves by only 0.00826, which is within the 3–4 sample margin established in Path A. The original three-option logic classed this as "neutral," but a 5.6-point AUC decrease with a two-thirds recall drop is an active degradation, not a non-finding. The correct interpretation is that the three new features (which have derivation asymmetry between CICFlowMeter and Argus/IXIA) gave the model more domain-specific signal to memorize and less transferable signal to generalize. Rate-based features add useful in-domain information but actively harm cross-dataset performance.
 
 Rate-based features add useful in-domain signal but no transferable cross-dataset signal; their dataset-specific derivations amplify domain shift rather than improving portability.
 

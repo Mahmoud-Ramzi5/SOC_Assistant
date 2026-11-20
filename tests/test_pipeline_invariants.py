@@ -14,7 +14,7 @@ ROOT = Path.cwd()
 TEST_PATH = ROOT / "data" / "processed" / "test.parquet"
 TRAIN_PATH = ROOT / "data" / "processed" / "train.parquet"
 MODEL_PATHS = sorted(ROOT.glob("models/*.joblib"))
-FEATURES = [
+V1_FEATURES = [
     "flow_duration_seconds",
     "src_packets",
     "dst_packets",
@@ -23,40 +23,64 @@ FEATURES = [
     "src_mean_packet_bytes",
     "dst_mean_packet_bytes",
 ]
+EXPECTED_FEATURES_BY_MODEL = {
+    "soc_model.joblib": ["legacy artifact — load skipped"],
+    "soc_model_baseline.joblib": V1_FEATURES,
+    "soc_model_balanced.joblib": V1_FEATURES,
+    "soc_model_balanced_subsample.joblib": V1_FEATURES,
+    "soc_model_lr.joblib": V1_FEATURES,
+    "soc_model_hgb.joblib": V1_FEATURES,
+    "soc_model_xgb.joblib": V1_FEATURES,
+    "soc_model_xgb_v2b.joblib": V1_FEATURES
+    + [
+        "flow_bytes_per_second",
+        "flow_packets_per_second",
+        "packet_length_mean",
+    ],
+}
+DATA_PATH_BY_MODEL = {
+    "soc_model_xgb_v2b.joblib": ROOT / "data" / "processed" / "v2b" / "test.parquet",
+}
 
 
 @pytest.fixture(params=MODEL_PATHS, ids=lambda path: path.name)
-def model_path(request):
-    return request.param
+def model_case(request):
+    model_path = request.param
+    expected_features = EXPECTED_FEATURES_BY_MODEL.get(model_path.name)
+    if expected_features is None:
+        pytest.skip("model not in schema map")
+    data_path = DATA_PATH_BY_MODEL.get(model_path.name, TEST_PATH)
+    return model_path, expected_features, data_path
 
 
-def _load_artifacts(model_path):
-    if not model_path.exists() or not TEST_PATH.exists():
+def _load_artifacts(model_case):
+    model_path, expected_features, data_path = model_case
+    if not model_path.exists() or not data_path.exists():
         pytest.skip("model or processed test parquet is missing")
     pipe = joblib.load(model_path)
     if not hasattr(pipe, "predict_proba") or not hasattr(pipe, "named_steps"):
         pytest.skip(f"known non-Pipeline legacy artifact: {model_path.name}")
-    return pipe, pd.read_parquet(TEST_PATH)
+    return pipe, expected_features, pd.read_parquet(data_path)
 
 
-def test_predict_proba_valid(model_path):
-    pipe, test_df = _load_artifacts(model_path)
-    proba = pipe.predict_proba(test_df[FEATURES])
+def test_predict_proba_valid(model_case):
+    pipe, expected_features, test_df = _load_artifacts(model_case)
+    proba = pipe.predict_proba(test_df[expected_features])
     assert proba.shape == (len(test_df), 2)
     np.testing.assert_allclose(proba.sum(axis=1), 1.0, atol=1e-6)
     assert np.all(proba >= 0.0)
     assert np.all(proba <= 1.0)
 
 
-def test_no_nan_in_transform(model_path):
-    pipe, test_df = _load_artifacts(model_path)
-    transformed = pipe.named_steps["preprocessor"].transform(test_df[FEATURES])
+def test_no_nan_in_transform(model_case):
+    pipe, expected_features, test_df = _load_artifacts(model_case)
+    transformed = pipe.named_steps["preprocessor"].transform(test_df[expected_features])
     assert np.isfinite(transformed).all()
 
 
-def test_feature_order_stable(model_path):
-    pipe, _ = _load_artifacts(model_path)
-    assert list(pipe.feature_names_in_) == FEATURES
+def test_feature_order_stable(model_case):
+    pipe, expected_features, _ = _load_artifacts(model_case)
+    assert list(pipe.feature_names_in_) == expected_features
 
 
 def test_no_train_test_row_overlap():
@@ -64,17 +88,17 @@ def test_no_train_test_row_overlap():
         pytest.skip("processed train/test parquet is missing")
     train_df = pd.read_parquet(TRAIN_PATH)
     test_df = pd.read_parquet(TEST_PATH)
-    merged = train_df[FEATURES + ["label"]].merge(
-        test_df[FEATURES + ["label"]],
-        on=FEATURES + ["label"],
+    merged = train_df[V1_FEATURES + ["label"]].merge(
+        test_df[V1_FEATURES + ["label"]],
+        on=V1_FEATURES + ["label"],
         how="left",
         indicator=True,
     )
     assert set(merged["_merge"]) == {"left_only"}
 
 
-def test_json_serializable(model_path):
-    pipe, test_df = _load_artifacts(model_path)
-    proba = pipe.predict_proba(test_df[FEATURES])[:, 1]
+def test_json_serializable(model_case):
+    pipe, expected_features, test_df = _load_artifacts(model_case)
+    proba = pipe.predict_proba(test_df[expected_features])[:, 1]
     report = evaluate(test_df["label"].to_numpy(), proba)
     json.dumps(_py(report))
