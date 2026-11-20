@@ -1,0 +1,92 @@
+{
+  "model": "soc_model_xgb_v2b.joblib",
+  "dataset_scope": "CIC-IDS2017 v2b train.parquet only",
+  "params": {
+    "preprocessing": [
+      "ColumnTransformer",
+      "FunctionTransformer(nan_to_num)",
+      "SimpleImputer(median)",
+      "FunctionTransformer(clip a_min=0)",
+      "FunctionTransformer(log1p)",
+      "StandardScaler"
+    ],
+    "remainder": "drop",
+    "classifier": {
+      "class": "XGBClassifier",
+      "n_estimators": 100,
+      "learning_rate": 0.1,
+      "max_depth": 6,
+      "random_state": 42,
+      "scale_pos_weight": 5.031275303643724,
+      "eval_metric": "logloss",
+      "use_label_encoder": false,
+      "tree_method": "hist"
+    },
+    "features": [
+      "flow_duration_seconds",
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes",
+      "src_mean_packet_bytes",
+      "dst_mean_packet_bytes",
+      "flow_bytes_per_second",
+      "flow_packets_per_second",
+      "packet_length_mean"
+    ],
+    "tuning": false
+  },
+  "n_features": 10,
+  "feature_names": [
+    "flow_duration_seconds",
+    "src_packets",
+    "dst_packets",
+    "src_bytes",
+    "dst_bytes",
+    "src_mean_packet_bytes",
+    "dst_mean_packet_bytes",
+    "flow_bytes_per_second",
+    "flow_packets_per_second",
+    "packet_length_mean"
+  ],
+  "aggregation_method": "median across 7-feature-identical source rows",
+  "n_pos": 9880,
+  "n_neg": 49709,
+  "scale_pos_weight": 5.031275303643724,
+  "class_weight": null,
+  "row_counts": {
+    "train": 59589,
+    "test": 14898,
+    "test_cross": 123727,
+    "train_attack": 9880,
+    "test_attack": 2470,
+    "test_cross_attack": 55711,
+    "train_attack_rate": 0.16580241319706657,
+    "test_attack_rate": 0.16579406631762653,
+    "test_cross_attack_rate": 0.45027358620187996
+  },
+  "assertions": {
+    "columns_exact_and_ordered": true,
+    "train_rows_exact": true,
+    "test_rows_exact": true,
+    "test_cross_rows_exact": true,
+    "new_feature_nan_rate_below_10_percent": true
+  },
+  "sha256": {
+    "train": "a64c683101574670cec2b23eae13f4ea9af4218c44ca822f380c1f89fb3bf252",
+    "test": "2aa75724a114c9ecb61d5cea249044494c656a81c62cbc1534cc8d1afa2d0506",
+    "test_cross": "c3cd25571f12569f301b97d92b834be58103cfe9e657dcbbcedc5e6655e704d3"
+  },
+  "model_sha256": "63d9ab5f8330317d67a307fe5f7331fce5ff848c64d8c2ca6585e5a463d78054",
+  "split_manifest_sha256": "52ad9ccd4a7337dc85f9a963ffc192e627f1cdef8ec72a0b54b27e2d12fb31a8",
+  "manifest_aggregation_count": 14235,
+  "library_versions": {
+    "python": "3.12.3",
+    "scikit-learn": "1.6.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "joblib": "1.6.0",
+    "xgboost": "3.4.1"
+  },
+  "generated_at_utc": "2026-11-20T19:24:48.565501Z"
+}
