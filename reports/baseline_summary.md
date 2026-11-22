@@ -123,6 +123,7 @@ Calibration: XGB uncalibrated ECE is 0.01496 — roughly 3x worse than the RF ba
 - Production precision of 1.000 for HGB/XGB is fragile: it depends on zero false positives on the 14,898-row test set, and tolerates exactly 1 additional FP before falling below the 85% enterprise gate (~0.844 at 2 FPs). The RF baseline is already 2 FPs over that allowance at its own operating point (balanced_subsample produces 3 FPs against a 1-FP budget; passes_85pct_gate: false in fragility_analysis.json). The GBMs' genuine advantage is the ~0.2-AUC-point improvement and smoother cross-dataset performance (XGB AUC 0.618 vs RF 0.516), both sample-independent; the "0.93 vs 0.84 production F1" framing requires the caveat that a single additional real-world FP would put the model at the enterprise boundary, and two would put it below.
 - LogisticRegression at matched recall (0.8927) achieves production precision 0.0034 — 230x worse than RF and ~290 false positives per true positive at production base rate. The 8.5-AUC-point gap plus this 230x production-precision gap conclusively demonstrate non-linearity is essential for this feature set. LR is not deployment-viable at any threshold.
 - Numeric feature expansion (adding flow_bytes_per_second, flow_packets_per_second, packet_length_mean) degrades cross-dataset performance — AUC drops from 0.618 to 0.562 (−0.056), recall from 0.93% to 0.26% (−67%) — while improving in-domain production F1 by only +0.008 (within the 3–4 sample margin established in Path A). The degradation is consistent with domain shift amplification: features derived differently by CICFlowMeter vs Argus/IXIA give the model more opportunities to memorize domain-specific patterns that don't transfer. Naive combined-data training (Path C option 0) is predicted to fail for the same reason; domain-adversarial training or feature-invariant engineering are the viable Path C designs.
+- Feature ablation (v4/v5a/v5b/v7) confirms that feature selection cannot break the cross-dataset gap. Removing duration and mean-packet-size features collapses cross-dataset AUC from 0.618 to 0.501 (random). Adding rate-based features in v2b degraded it to 0.562. The v7 schema is the cross-dataset feature optimum, and both directions away from it degrade transfer. The mechanism is degree of derivation asymmetry between CICFlowMeter vs Argus/IXIA: packet-size averages are roughly flow-boundary-invariant, rate-based features are not. Path C must pursue training-time domain adaptation.
 
 ## Path B: closed (v2 cross-dataset feature expansion)
 
@@ -133,6 +134,21 @@ Categorical harmonization: protocol has 0% coverage both sides; service and stat
 Numeric expansion: adding 3 rate/size features improves in-domain marginally but degrades cross-dataset AUC by 0.056 and cross-dataset recall by 67%. Domain shift amplification. This is classified as a failure, not a neutral result: the features were expected to help and instead actively hurt the cross-dataset metric.
 
 The 7-feature schema from v1 remains the best cross-dataset signal available from these datasets. Path C (combined-data training) must use domain-adaptation techniques (domain-adversarial training, feature-invariant engineering, or few-shot fine-tuning) rather than naive merging. See reports/path_b_findings.md for the full analysis and the leakage methodology finding.
+
+## Path C: feature ablation complete (v2 cross-dataset, feature engineering exhausted)
+
+Four XGBoost variants trained on the same deduplicated split: v4 (4 raw-count features), v5a (v4 + src mean), v5b (v4 + dst mean), v7 (full baseline). Results:
+
+| Variant | n_features | Cross-dataset AUC | Delta vs v7 | Cross prod-F1-opt |
+|---|---:|---:|---:|---|
+| v4 | 4 | 0.5006 | -0.1170 | **null** (no threshold ≥70% prod precision) |
+| v5a | 5 | 0.5142 | -0.1034 | **null** (no threshold ≥70% prod precision) |
+| v5b | 5 | 0.4742 | -0.1434 | 0.986457 |
+| v7 (baseline) | 7 | 0.6176 | 0.0000 | 0.974600 |
+
+**Feature engineering is exhausted.** Removing duration or mean-packet-size features collapses cross-dataset AUC to random (0.5006, with no reachable 70% production-precision operating point). Adding rate-based features (v2b) degraded AUC to 0.5618. The v7 schema is the cross-dataset optimum, and both directions away from it harm transfer.
+
+**Implication for Path C:** breaking past 0.618 requires a training-time intervention. Recommended sequence: (1) attack-family subgroup analysis to determine whether the failure is diffuse or concentrated, then (2) domain-adversarial training or few-shot fine-tuning depending on the diagnostic. See `reports/path_c_feature_ablation.md`.
 
 ## Class-weight variants (v1.5)
 

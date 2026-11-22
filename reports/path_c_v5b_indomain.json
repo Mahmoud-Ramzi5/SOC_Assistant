@@ -1,0 +1,140 @@
+{
+  "n_samples": 14898,
+  "class_balance": {
+    "neg": 12428,
+    "pos": 2470
+  },
+  "threshold": 0.5,
+  "auc_roc": 0.9981065023604789,
+  "brier": 0.01638910332800645,
+  "ece": 0.024721441616828994,
+  "mcc": 0.9116838249287978,
+  "balanced_accuracy": 0.9778632290413836,
+  "confusion_matrix": {
+    "tn": 12074,
+    "fp": 354,
+    "fn": 39,
+    "tp": 2431
+  },
+  "confusion_matrix_normalized": [
+    [
+      0.9715159317669778,
+      0.028484068233022207
+    ],
+    [
+      0.015789473684210527,
+      0.9842105263157894
+    ]
+  ],
+  "classification_report": {
+    "0": {
+      "precision": 0.9967803186658961,
+      "recall": 0.9715159317669778,
+      "f1-score": 0.9839859826412941,
+      "support": 12428.0
+    },
+    "1": {
+      "precision": 0.8728904847396768,
+      "recall": 0.9842105263157894,
+      "f1-score": 0.9252140818268316,
+      "support": 2470.0
+    },
+    "accuracy": 0.9736206202174789,
+    "macro avg": {
+      "precision": 0.9348354017027865,
+      "recall": 0.9778632290413836,
+      "f1-score": 0.9546000322340629,
+      "support": 14898.0
+    },
+    "weighted avg": {
+      "precision": 0.9762401193238527,
+      "recall": 0.9736206202174789,
+      "f1-score": 0.9742419502200482,
+      "support": 14898.0
+    }
+  },
+  "threshold_sweep": {
+    "f1_optimal": {
+      "threshold": 0.8806453347206116,
+      "precision": 0.9854389721627409,
+      "recall": 0.9315789473684211,
+      "f1": 0.9577523413111343,
+      "production": {
+        "tpr": 0.9315789473684211,
+        "fpr": 0.0027357579658834827,
+        "production_precision": 0.25421018765566367,
+        "production_f1": 0.3994249095928542
+      }
+    },
+    "precision_floor_optimal": {
+      "threshold": 0.3933982253074646,
+      "precision": 0.8707482993197279,
+      "recall": 0.9846153846153847,
+      "f1": 0.9241877256317689,
+      "production": {
+        "tpr": 0.9846153846153847,
+        "fpr": 0.029047312520115866,
+        "production_precision": 0.03281736170596215,
+        "production_f1": 0.06351767099104655
+      }
+    },
+    "recall_floor_optimal": {
+      "threshold": 0.983649492263794,
+      "precision": 0.997624703087886,
+      "recall": 0.8502024291497976,
+      "f1": 0.9180327868852459,
+      "production": {
+        "tpr": 0.8502024291497976,
+        "fpr": 0.00040231734792404105,
+        "production_precision": 0.6790117193445293,
+        "production_f1": 0.7550249437285285
+      }
+    },
+    "production_precision_floor_optimal": {
+      "threshold": 0.9999526739120483,
+      "test_precision": 1.0,
+      "test_recall": 0.06923076923076923,
+      "test_f1": 0.12949640287769784,
+      "production_precision": 1.0,
+      "production_recall": 0.06923076923076923,
+      "production_f1": 0.12949640287769784
+    },
+    "production_f1_optimal": {
+      "threshold": 0.9937259554862976,
+      "test_precision": 0.9994756161510225,
+      "test_recall": 0.7716599190283401,
+      "test_f1": 0.8709161526159469,
+      "production_precision": 0.9056585017689147,
+      "production_recall": 0.7716599190283401,
+      "production_f1": 0.8333067323140105
+    }
+  },
+  "projection": {
+    "daily_flows": 10000000,
+    "base_rate": 0.001,
+    "true_positives_per_day": 9842.105263157895,
+    "false_positives_per_day": 284555.84164789185,
+    "total_alerts_per_day": 294397.9469110498
+  },
+  "provenance": {
+    "model_path": "/home/ubuntu/SOC_Assistant_KE/models/soc_model_xgb_v5b.joblib",
+    "model_sha256": "fa0e46da5e0650c4c49cd750a0e368bc0436c47a96661919ddbffdea384f7e53",
+    "data_path": "/home/ubuntu/SOC_Assistant_KE/data/processed/path_c/v5b/test.parquet",
+    "data_sha256": "479ca15fbd84cc11d8247f439a39fb96df47c7bad8ed9c7dcc39a527acd9fc3d",
+    "sklearn": "1.6.1",
+    "python": "3.12.3",
+    "generated_at_utc": "2026-11-20T19:45:22Z",
+    "model_classes": [
+      "0",
+      "1"
+    ],
+    "positive_class": "1",
+    "features_used": [
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes",
+      "dst_mean_packet_bytes"
+    ]
+  }
+}

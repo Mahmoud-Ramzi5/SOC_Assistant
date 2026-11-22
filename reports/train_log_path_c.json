@@ -1,0 +1,235 @@
+{
+  "experiment": "Path C feature-invariant ablation",
+  "variants": {
+    "v4": {
+      "variant": "v4",
+      "model": "soc_model_xgb_v4.joblib",
+      "features": [
+        "src_packets",
+        "dst_packets",
+        "src_bytes",
+        "dst_bytes"
+      ],
+      "n_features": 4,
+      "n_pos": 9880,
+      "n_neg": 49709,
+      "scale_pos_weight": 5.031275303643724,
+      "params": {
+        "preprocessing": [
+          "ColumnTransformer",
+          "FunctionTransformer(nan_to_num)",
+          "SimpleImputer(median)",
+          "FunctionTransformer(clip a_min=0)",
+          "FunctionTransformer(log1p)",
+          "StandardScaler"
+        ],
+        "remainder": "drop",
+        "classifier": {
+          "class": "XGBClassifier",
+          "n_estimators": 100,
+          "learning_rate": 0.1,
+          "max_depth": 6,
+          "random_state": 42,
+          "scale_pos_weight": 5.031275303643724,
+          "eval_metric": "logloss",
+          "tree_method": "hist"
+        },
+        "tuning": false
+      },
+      "row_counts": {
+        "train": 59589,
+        "test": 14898,
+        "test_cross": 123727
+      },
+      "sha256": {
+        "train": "c59b5747a1e9aebb23cf0bd9a2f2d92d172e03d5d3a160d433de618a13a8cf85",
+        "test": "f70f671a55c98fa3ffa36d50f105df536f908ba58ab56d5ef6eb108b596da510",
+        "test_cross": "ef1ce36fe01a98d80717526149971568f7e6f279cfcb35e98cfd4fcc57c17c2f"
+      },
+      "model_sha256": "f9413504ff95de29ddae2cfd9bd31e01a28fbf1d00c5e8f08f9419f4256e0492",
+      "library_versions": {
+        "python": "3.12.3",
+        "scikit-learn": "1.6.1",
+        "numpy": "2.5.5",
+        "pandas": "3.1.1",
+        "joblib": "1.6.0",
+        "xgboost": "3.4.1"
+      },
+      "generated_at_utc": "2026-11-20T19:44:51.396950Z"
+    },
+    "v5a": {
+      "variant": "v5a",
+      "model": "soc_model_xgb_v5a.joblib",
+      "features": [
+        "src_packets",
+        "dst_packets",
+        "src_bytes",
+        "dst_bytes",
+        "src_mean_packet_bytes"
+      ],
+      "n_features": 5,
+      "n_pos": 9880,
+      "n_neg": 49709,
+      "scale_pos_weight": 5.031275303643724,
+      "params": {
+        "preprocessing": [
+          "ColumnTransformer",
+          "FunctionTransformer(nan_to_num)",
+          "SimpleImputer(median)",
+          "FunctionTransformer(clip a_min=0)",
+          "FunctionTransformer(log1p)",
+          "StandardScaler"
+        ],
+        "remainder": "drop",
+        "classifier": {
+          "class": "XGBClassifier",
+          "n_estimators": 100,
+          "learning_rate": 0.1,
+          "max_depth": 6,
+          "random_state": 42,
+          "scale_pos_weight": 5.031275303643724,
+          "eval_metric": "logloss",
+          "tree_method": "hist"
+        },
+        "tuning": false
+      },
+      "row_counts": {
+        "train": 59589,
+        "test": 14898,
+        "test_cross": 123727
+      },
+      "sha256": {
+        "train": "6245f131c994de1650995bfd98ce4151160793c81773885ae4f48608e3ca2eb5",
+        "test": "358e279e7c6d7dd20b02632f018993d62f3166977f043683565dd5aa1ad421e9",
+        "test_cross": "d62f47a774e21cfa06c8fe68272249944e63f58a916a7eba1226b1ad588e04c2"
+      },
+      "model_sha256": "187a17fb8fe264c26d94e726696ed4e9ca4e5af0361bad3339661aa005e6a5ad",
+      "library_versions": {
+        "python": "3.12.3",
+        "scikit-learn": "1.6.1",
+        "numpy": "2.5.5",
+        "pandas": "3.1.1",
+        "joblib": "1.6.0",
+        "xgboost": "3.4.1"
+      },
+      "generated_at_utc": "2026-11-20T19:44:51.600000Z"
+    },
+    "v5b": {
+      "variant": "v5b",
+      "model": "soc_model_xgb_v5b.joblib",
+      "features": [
+        "src_packets",
+        "dst_packets",
+        "src_bytes",
+        "dst_bytes",
+        "dst_mean_packet_bytes"
+      ],
+      "n_features": 5,
+      "n_pos": 9880,
+      "n_neg": 49709,
+      "scale_pos_weight": 5.031275303643724,
+      "params": {
+        "preprocessing": [
+          "ColumnTransformer",
+          "FunctionTransformer(nan_to_num)",
+          "SimpleImputer(median)",
+          "FunctionTransformer(clip a_min=0)",
+          "FunctionTransformer(log1p)",
+          "StandardScaler"
+        ],
+        "remainder": "drop",
+        "classifier": {
+          "class": "XGBClassifier",
+          "n_estimators": 100,
+          "learning_rate": 0.1,
+          "max_depth": 6,
+          "random_state": 42,
+          "scale_pos_weight": 5.031275303643724,
+          "eval_metric": "logloss",
+          "tree_method": "hist"
+        },
+        "tuning": false
+      },
+      "row_counts": {
+        "train": 59589,
+        "test": 14898,
+        "test_cross": 123727
+      },
+      "sha256": {
+        "train": "d19a89c63d49d4652bcac76b4f922c905b831eb37e3821ca219e59e49bab7cbf",
+        "test": "479ca15fbd84cc11d8247f439a39fb96df47c7bad8ed9c7dcc39a527acd9fc3d",
+        "test_cross": "02d1899f786d83629eea6af0c02e97f751b80031447e718d504b702f735a577b"
+      },
+      "model_sha256": "fa0e46da5e0650c4c49cd750a0e368bc0436c47a96661919ddbffdea384f7e53",
+      "library_versions": {
+        "python": "3.12.3",
+        "scikit-learn": "1.6.1",
+        "numpy": "2.5.5",
+        "pandas": "3.1.1",
+        "joblib": "1.6.0",
+        "xgboost": "3.4.1"
+      },
+      "generated_at_utc": "2026-11-20T19:44:51.797292Z"
+    },
+    "v7": {
+      "variant": "v7",
+      "model": "soc_model_xgb_v7.joblib",
+      "features": [
+        "flow_duration_seconds",
+        "src_packets",
+        "dst_packets",
+        "src_bytes",
+        "dst_bytes",
+        "src_mean_packet_bytes",
+        "dst_mean_packet_bytes"
+      ],
+      "n_features": 7,
+      "n_pos": 9880,
+      "n_neg": 49709,
+      "scale_pos_weight": 5.031275303643724,
+      "params": {
+        "preprocessing": [
+          "ColumnTransformer",
+          "FunctionTransformer(nan_to_num)",
+          "SimpleImputer(median)",
+          "FunctionTransformer(clip a_min=0)",
+          "FunctionTransformer(log1p)",
+          "StandardScaler"
+        ],
+        "remainder": "drop",
+        "classifier": {
+          "class": "XGBClassifier",
+          "n_estimators": 100,
+          "learning_rate": 0.1,
+          "max_depth": 6,
+          "random_state": 42,
+          "scale_pos_weight": 5.031275303643724,
+          "eval_metric": "logloss",
+          "tree_method": "hist"
+        },
+        "tuning": false
+      },
+      "row_counts": {
+        "train": 59589,
+        "test": 14898,
+        "test_cross": 123727
+      },
+      "sha256": {
+        "train": "02baa7f9149fefcc87649792fb9112494f5679ba07b39ffa39be3f0febe18156",
+        "test": "21bafe81acce3b2caa35e6c46d34c7f7d6b5ccbbbaa57697381b17a934df31eb",
+        "test_cross": "19ba5e0126492e7c4960ceb7d076e173a3fca3adec529db455cbed006dce2a3f"
+      },
+      "model_sha256": "c89f8a698c19b6854c23ba7bc333efab328a85ffb6fdab094be315e5fdb19261",
+      "library_versions": {
+        "python": "3.12.3",
+        "scikit-learn": "1.6.1",
+        "numpy": "2.5.5",
+        "pandas": "3.1.1",
+        "joblib": "1.6.0",
+        "xgboost": "3.4.1"
+      },
+      "generated_at_utc": "2026-11-20T19:44:52.103795Z"
+    }
+  },
+  "generated_at_utc": "2026-11-20T19:44:52.104078Z"
+}

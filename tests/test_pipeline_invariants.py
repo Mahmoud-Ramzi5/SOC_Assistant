@@ -23,6 +23,9 @@ V1_FEATURES = [
     "src_mean_packet_bytes",
     "dst_mean_packet_bytes",
 ]
+V4_FEATURES = ["src_packets", "dst_packets", "src_bytes", "dst_bytes"]
+V5A_FEATURES = V4_FEATURES + ["src_mean_packet_bytes"]
+V5B_FEATURES = V4_FEATURES + ["dst_mean_packet_bytes"]
 EXPECTED_FEATURES_BY_MODEL = {
     "soc_model.joblib": ["legacy artifact — load skipped"],
     "soc_model_baseline.joblib": V1_FEATURES,
@@ -37,9 +40,17 @@ EXPECTED_FEATURES_BY_MODEL = {
         "flow_packets_per_second",
         "packet_length_mean",
     ],
+    "soc_model_xgb_v4.joblib": V4_FEATURES,
+    "soc_model_xgb_v5a.joblib": V5A_FEATURES,
+    "soc_model_xgb_v5b.joblib": V5B_FEATURES,
+    "soc_model_xgb_v7.joblib": V1_FEATURES,
 }
 DATA_PATH_BY_MODEL = {
     "soc_model_xgb_v2b.joblib": ROOT / "data" / "processed" / "v2b" / "test.parquet",
+    "soc_model_xgb_v4.joblib": ROOT / "data" / "processed" / "path_c" / "v4" / "test.parquet",
+    "soc_model_xgb_v5a.joblib": ROOT / "data" / "processed" / "path_c" / "v5a" / "test.parquet",
+    "soc_model_xgb_v5b.joblib": ROOT / "data" / "processed" / "path_c" / "v5b" / "test.parquet",
+    "soc_model_xgb_v7.joblib": ROOT / "data" / "processed" / "path_c" / "v7" / "test.parquet",
 }
 
 
