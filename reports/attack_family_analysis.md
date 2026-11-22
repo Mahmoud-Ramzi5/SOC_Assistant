@@ -32,8 +32,22 @@ Best = **Reconnaissance** with AUC 0.7589; worst = **Analysis** with AUC 0.3653;
 
 ## Verdict
 
-**Failure is inverted:** at least one family has AUC-vs-Normal <0.40, with the worst family being Analysis. The ranking is anti-correlated for that family, so domain-adversarial training is a prerequisite and family-level analysis should be repeated after correction.
+**Failure is mixed:** the per-family AUC distribution is not uniform. Six of nine attack families show meaningful cross-dataset ranking signal (AUC 0.55–0.76): Reconnaissance 0.7589, Shellcode 0.7522, Fuzzers 0.6877, Worms 0.6762, Backdoor 0.6162, Generic 0.5698. Two families are near-random (DoS 0.5576, Exploits 0.5429). One family is inverted (Analysis 0.3653).
+
+**The model's ranking carries real cross-dataset signal for most families. The operating-point failure is not a signal problem — it is a calibration and threshold problem.** Even the strongest family (Reconnaissance, AUC 0.7589) has a p99 probability of 0.0046: the model ranks Reconnaissance attacks higher than benign flows, but the absolute probabilities are compressed to near-zero because the CIC training distribution places "suspicious" at 0.9+. The 0.88 operating threshold (chosen to optimize in-domain F1) is therefore unreachable from the cross-dataset probability distribution for any family except Fuzzers and Exploits, where the compressed tail occasionally exceeds it.
+
+**Implications for Path C:**
+
+- **Calibration is a prerequisite, not an alternative.** The current ranking's cross-dataset AUC per family is not being translated into detections because of calibration, not because the signal is absent. Isotonic regression on UNSW OOF scores would shift the probability scale without changing the ranking, and the per-family AUC is preserved.
+- **The Analysis family inversion (AUC 0.3653) is a separate problem** — anti-correlated ranking is not a calibration issue. This family needs its own diagnosis: is UNSW Analysis distributionally far from any CIC attack family, or is the model learning CIC-specific features that fail to generalize to Analysis?
+- **Few-shot fine-tuning is a more promising first intervention than domain-adversarial training.** The features already carry signal for 6 families; fine-tuning on a stratified UNSW sample would shift the calibration boundary while preserving the ranking. Domain-adversarial training is the right fallback if fine-tuning cannot lift the per-family AUC beyond 0.60 for the weak families.
 
 ## Recommended next Path C step
 
-Domain-adversarial training is prerequisite; per-family analysis is deferred until the cross-dataset ranking is corrected.
+Three sub-problems, in order of cost:
+
+1. **Calibration** (1 Manus round): fit an isotonic calibrator on the v7 XGB's UNSW OOF predictions (requires cross-validation on the UNSW train partition — available in `data/raw/unsw_nb15_temporal_train.parquet`). Apply the calibrator to `test_cross`, re-evaluate. **Expected outcome:** the AUC is unchanged (monotonic transformation) but the probability scale becomes usable, so operating-point detections rise from 15 to a value determined by the ranking quality. This tests whether the calibration hypothesis is correct.
+2. **Few-shot fine-tuning** (1-2 Manus rounds): take the CIC-trained v7 model and fine-tune on a stratified sample of UNSW train (e.g., 5% of each family) with a small learning rate. This tests whether the existing feature representation can be adapted to the UNSW distribution without learning UNSW-specific features.
+3. **Analysis family diagnosis** (1 Manus round, diagnostic): compare the feature distributions of UNSW Analysis rows against CIC attack families (PortScan, Bot, etc.) to determine whether the inversion is a feature mismatch or a fundamental distributional issue.
+
+Domain-adversarial training is the fallback if 1 and 2 both fail to reach cross-dataset AUC ≥0.75 with reasonable per-family recall.

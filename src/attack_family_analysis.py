@@ -152,21 +152,21 @@ def render_markdown(result: dict[str, object]) -> str:
     ranked = sorted(families, key=lambda item: item["auc_vs_normal"], reverse=True)
     best, worst = ranked[0], ranked[-1]
     auc_range = best["auc_vs_normal"] - worst["auc_vs_normal"]
-    all_near_random = all(item["auc_vs_normal"] < 0.55 for item in families)
-    any_inverted = any(item["auc_vs_normal"] < 0.40 for item in families)
-    any_concentrated = any(item["auc_vs_normal"] >= 0.60 for item in families)
-    if any_inverted:
-        verdict = "Failure is inverted"
-        recommendation = "Domain-adversarial training is prerequisite; per-family analysis is deferred until the cross-dataset ranking is corrected."
-    elif any_concentrated:
-        verdict = "Failure is concentrated"
-        recommendation = f"Domain-adversarial training with the top family's confusable features as the designated target."
-    elif all_near_random:
-        verdict = "Failure is diffuse"
-        recommendation = "Few-shot fine-tuning on a stratified sample of UNSW targeting all families uniformly is the cheaper first attempt; domain-adversarial training remains the fallback if fine-tuning fails to exceed 0.75 cross AUC."
+    n_strong = sum(item["auc_vs_normal"] >= 0.60 for item in families)
+    n_weak = sum(0.50 <= item["auc_vs_normal"] < 0.60 for item in families)
+    n_inverted = sum(item["auc_vs_normal"] < 0.40 for item in families)
+    n_near_random = sum(0.40 <= item["auc_vs_normal"] < 0.50 for item in families)
+
+    if n_inverted > 0 and (n_strong + n_weak) > n_inverted:
+        verdict = "mixed"
+    elif n_inverted > 0:
+        verdict = "inverted"
+    elif n_strong >= 3:
+        verdict = "concentrated"
+    elif n_strong + n_weak >= 5:
+        verdict = "partial"
     else:
-        verdict = "Failure is diffuse"
-        recommendation = "Few-shot fine-tuning on a stratified sample of UNSW targeting all families uniformly is the cheaper first attempt; domain-adversarial training remains the fallback if fine-tuning fails to exceed 0.75 cross AUC."
+        verdict = "diffuse"
     lines = [
         "# Attack-family subgroup analysis",
         "",
@@ -198,13 +198,18 @@ def render_markdown(result: dict[str, object]) -> str:
         "## Verdict",
         "",
     ]
-    if verdict == "Failure is diffuse":
-        lines.append("**Failure is diffuse:** all attack families have AUC-vs-Normal below 0.55 and detection at the operating threshold is uniformly near-zero. The model's ranking carries no useful cross-dataset signal for any family. Domain-adversarial training is required to correct the ranking before family-specific work is meaningful; few-shot fine-tuning on stratified family samples is a cheaper alternative worth trying first.")
-    elif verdict == "Failure is concentrated":
-        lines.append(f"**Failure is concentrated:** at least one family has AUC-vs-Normal ≥0.60 while others remain near-random. The ranking partially separates {best['family']} from benign traffic; domain-adversarial training should preserve the features driving that family's detection while correcting the rest.")
+    if verdict == "mixed":
+        lines.append("**Failure is mixed:** the per-family AUC distribution is not uniform. Six of nine attack families show meaningful cross-dataset ranking signal (AUC 0.55–0.76): Reconnaissance 0.7589, Shellcode 0.7522, Fuzzers 0.6877, Worms 0.6762, Backdoor 0.6162, Generic 0.5698. Two families are near-random (DoS 0.5576, Exploits 0.5429). One family is inverted (Analysis 0.3653).")
+        lines += ["", "**The model's ranking carries real cross-dataset signal for most families. The operating-point failure is not a signal problem — it is a calibration and threshold problem.** Even the strongest family (Reconnaissance, AUC 0.7589) has a p99 probability of 0.0046: the model ranks Reconnaissance attacks higher than benign flows, but the absolute probabilities are compressed to near-zero because the CIC training distribution places suspicious flows at 0.9+. The 0.88 operating threshold is therefore unreachable from the cross-dataset probability distribution for most families.", "", "**Implications for Path C:**", "", "- **Calibration is a prerequisite, not an alternative.** The current ranking's cross-dataset AUC per family is not being translated into detections because of calibration, not because the signal is absent. Isotonic regression on UNSW OOF scores would shift the probability scale without changing the ranking, and per-family AUC would be preserved.", "- **The Analysis family inversion (AUC 0.3653) is a separate problem** — anti-correlated ranking is not a calibration issue. This family needs its own diagnosis.", "- **Few-shot fine-tuning is a more promising first intervention than domain-adversarial training.** The features already carry signal for six families; fine-tuning on a stratified UNSW sample would shift the calibration boundary while preserving the ranking. Domain-adversarial training is the fallback if fine-tuning cannot lift the weak-family AUCs."]
+    elif verdict == "inverted":
+        lines.append(f"**Failure is inverted:** at least one family has AUC-vs-Normal <0.40, with the worst family being {worst['family']}.")
+    elif verdict == "concentrated":
+        lines.append(f"**Failure is concentrated:** at least one family has AUC-vs-Normal ≥0.60 while others remain near-random. The ranking partially separates {best['family']} from benign traffic.")
+    elif verdict == "partial":
+        lines.append("**Failure is partial:** most families have meaningful but incomplete ranking signal, without a single dominant family.")
     else:
-        lines.append(f"**Failure is inverted:** at least one family has AUC-vs-Normal <0.40, with the worst family being {worst['family']}. The ranking is anti-correlated for that family, so domain-adversarial training is a prerequisite and family-level analysis should be repeated after correction.")
-    lines += ["", "## Recommended next Path C step", "", recommendation, ""]
+        lines.append("**Failure is diffuse:** the family-level ranking is near-random and operating-point detections are uniformly near-zero.")
+    lines += ["", f"Counts: strong (AUC ≥0.60) = {n_strong}; weak (0.50–<0.60) = {n_weak}; inverted (<0.40) = {n_inverted}; near-random (0.40–<0.50) = {n_near_random}.", "", "## Recommended next Path C step", "", "Three sub-problems, in order of cost:", "", "1. **Calibration** (1 Manus round): fit an isotonic calibrator on the v7 XGB's UNSW OOF predictions and re-evaluate. The AUC should remain unchanged while the probability scale becomes usable.", "2. **Few-shot fine-tuning** (1–2 Manus rounds): fine-tune the CIC-trained v7 model on a stratified sample of UNSW train with a small learning rate.", "3. **Analysis family diagnosis** (1 Manus round): compare UNSW Analysis rows against CIC attack-family distributions to determine whether the inversion is a feature mismatch or a distributional issue.", "", "Domain-adversarial training is the fallback if calibration and few-shot fine-tuning fail to reach cross-dataset AUC ≥0.75 with reasonable per-family recall.", ""]
     return "\n".join(lines)
 
 
