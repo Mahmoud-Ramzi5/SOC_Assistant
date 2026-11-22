@@ -124,6 +124,7 @@ Calibration: XGB uncalibrated ECE is 0.01496 — roughly 3x worse than the RF ba
 - LogisticRegression at matched recall (0.8927) achieves production precision 0.0034 — 230x worse than RF and ~290 false positives per true positive at production base rate. The 8.5-AUC-point gap plus this 230x production-precision gap conclusively demonstrate non-linearity is essential for this feature set. LR is not deployment-viable at any threshold.
 - Numeric feature expansion (adding flow_bytes_per_second, flow_packets_per_second, packet_length_mean) degrades cross-dataset performance — AUC drops from 0.618 to 0.562 (−0.056), recall from 0.93% to 0.26% (−67%) — while improving in-domain production F1 by only +0.008 (within the 3–4 sample margin established in Path A). The degradation is consistent with domain shift amplification: features derived differently by CICFlowMeter vs Argus/IXIA give the model more opportunities to memorize domain-specific patterns that don't transfer. Naive combined-data training (Path C option 0) is predicted to fail for the same reason; domain-adversarial training or feature-invariant engineering are the viable Path C designs.
 - Feature ablation (v4/v5a/v5b/v7) confirms that feature selection cannot break the cross-dataset gap. Removing duration and mean-packet-size features collapses cross-dataset AUC from 0.618 to 0.501 (random). Adding rate-based features in v2b degraded it to 0.562. The v7 schema is the cross-dataset feature optimum, and both directions away from it degrade transfer. The mechanism is degree of derivation asymmetry between CICFlowMeter vs Argus/IXIA: packet-size averages are roughly flow-boundary-invariant, rate-based features are not. Path C must pursue training-time domain adaptation.
+- Attack-family subgroup analysis (v7 XGB, operating threshold 0.880162) shows the model produces only 15 true-positive detections across 55,711 cross-dataset attacks (0.027% recall) at its F1-optimal operating point. Per-family AUC-vs-Normal reveals the failure is inverted: the best family is Reconnaissance (AUC 0.7589), while Analysis is anti-correlated (AUC 0.3653). The 519 detections at threshold 0.5 (0.93% recall) are the maximum any operating point extracts from the current ranking; the model's cross-dataset signal is below operationally useful levels regardless of threshold choice. Domain-adversarial training is a prerequisite before further family-level work.
 
 ## Path B: closed (v2 cross-dataset feature expansion)
 
@@ -144,7 +145,7 @@ Four XGBoost variants trained on the same deduplicated split: v4 (4 raw-count fe
 | v4 | 4 | 0.5006 | -0.1170 | **null** (no threshold ≥70% prod precision) |
 | v5a | 5 | 0.5142 | -0.1034 | **null** (no threshold ≥70% prod precision) |
 | v5b | 5 | 0.4742 | -0.1434 | 0.986457 |
-| v7 (baseline) | 7 | 0.6176 | 0.0000 | 0.974600 |
+| v7 (baseline) | 7 | 0.6176 | 0.0000 | 0.880162 |
 
 **Feature engineering is exhausted.** Removing duration or mean-packet-size features collapses cross-dataset AUC to random (0.5006, with no reachable 70% production-precision operating point). Adding rate-based features (v2b) degraded AUC to 0.5618. The v7 schema is the cross-dataset optimum, and both directions away from it harm transfer.
 

@@ -11,7 +11,9 @@ This experiment evaluates four XGBoost feature subsets using the same cached CIC
 | v4 | 4 | 0.998166 | 0.872661 | 0.500620 | 0.014234 | 0.698063 | 0.047944 | null |
 | v5a | 5 | 0.998168 | 0.863323 | 0.514213 | 0.007521 | 0.672552 | 0.031783 | null |
 | v5b | 5 | 0.998107 | 0.833307 | 0.474165 | 0.015545 | 0.853202 | 0.073656 | 0.986457 |
-| v7 (baseline) | 7 | 0.999273 | 0.931430 | 0.617595 | 0.009316 | 0.816038 | 0.052845 | 0.974600 |
+| v7 (baseline) | 7 | 0.999273 | 0.931430 | 0.617595 | 0.009316 | 0.816038 | 0.052845 | 0.880162 |
+
+**Correction (post-diagnosis):** an earlier version of this table recorded v7's cross-dataset `production_f1_optimal.threshold` as 0.974600. That value was the in-domain threshold from `baseline_xgb.json`, transcribed into the wrong column. The actual cross-dataset value in `path_c_v7_cross.json` is 0.880162, and the CLI reproduces it exactly. 0.974600 was never the cross-dataset operating threshold for v7.
 
 **Null production_f1_optimal:** The harness reports `null` when no threshold in the sweep achieves production precision ≥0.70. For v4_cross and v5a_cross, this is the expected outcome of near-random cross-dataset predictions (v4_cross AUC 0.5006): at random ranking, any threshold that catches positives also catches a proportional share of negatives, so the 70% floor is unreachable. The null is the harness correctly reporting zero usable cross-dataset operating points—the strongest possible statement of the finding.
 

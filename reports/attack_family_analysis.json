@@ -1,0 +1,166 @@
+{
+  "reconstruction": {
+    "row_count_match": true,
+    "row_by_row_match": true,
+    "reconstructed_rows": 123727,
+    "test_cross_rows": 123727,
+    "confusion_at_0.5_match": true,
+    "confusion_at_0.5": {
+      "tn": 67899,
+      "fp": 117,
+      "fn": 55192,
+      "tp": 519
+    },
+    "confusion_at_op": {
+      "tn": 68016,
+      "fp": 0,
+      "fn": 55696,
+      "tp": 15
+    }
+  },
+  "operating_threshold": 0.8801620602607727,
+  "families": [
+    {
+      "family": "Analysis",
+      "n_rows": 459,
+      "n_detected_at_0.5": 3,
+      "recall_at_0.5": 0.006535947712418301,
+      "n_detected_at_op": 0,
+      "recall_at_op": 0.0,
+      "mean_proba": 0.009623571267059329,
+      "p50_proba": 0.00048049530596472323,
+      "p90_proba": 0.0005932690692134194,
+      "p99_proba": 0.20515890389680871,
+      "auc_vs_normal": 0.3653140021135614
+    },
+    {
+      "family": "Backdoor",
+      "n_rows": 389,
+      "n_detected_at_0.5": 1,
+      "recall_at_0.5": 0.002570694087403599,
+      "n_detected_at_op": 0,
+      "recall_at_op": 0.0,
+      "mean_proba": 0.011597487450585399,
+      "p50_proba": 0.00108436425216496,
+      "p90_proba": 0.00507274754345417,
+      "p99_proba": 0.20824061334133148,
+      "auc_vs_normal": 0.6161877116166224
+    },
+    {
+      "family": "DoS",
+      "n_rows": 3655,
+      "n_detected_at_0.5": 33,
+      "recall_at_0.5": 0.009028727770177838,
+      "n_detected_at_op": 0,
+      "recall_at_op": 0.0,
+      "mean_proba": 0.013920959999775114,
+      "p50_proba": 0.0009051295346580446,
+      "p90_proba": 0.004597067832946777,
+      "p99_proba": 0.45815494656562805,
+      "auc_vs_normal": 0.5576360342187128
+    },
+    {
+      "family": "Exploits",
+      "n_rows": 25413,
+      "n_detected_at_0.5": 391,
+      "recall_at_0.5": 0.015385826151969465,
+      "n_detected_at_op": 5,
+      "recall_at_op": 0.0001967496950379727,
+      "mean_proba": 0.015164737434701427,
+      "p50_proba": 0.0009300005622208118,
+      "p90_proba": 0.0036483346484601498,
+      "p99_proba": 0.6379517912864685,
+      "auc_vs_normal": 0.542874907249713
+    },
+    {
+      "family": "Fuzzers",
+      "n_rows": 16311,
+      "n_detected_at_0.5": 87,
+      "recall_at_0.5": 0.005333823799889645,
+      "n_detected_at_op": 10,
+      "recall_at_op": 0.0006130831953896144,
+      "mean_proba": 0.010336200423920363,
+      "p50_proba": 0.0014191658701747656,
+      "p90_proba": 0.018372075632214546,
+      "p99_proba": 0.19640885293483734,
+      "auc_vs_normal": 0.6876886905591433
+    },
+    {
+      "family": "Generic",
+      "n_rows": 1209,
+      "n_detected_at_0.5": 3,
+      "recall_at_0.5": 0.0024813895781637717,
+      "n_detected_at_op": 0,
+      "recall_at_op": 0.0,
+      "mean_proba": 0.007046461198182844,
+      "p50_proba": 0.0009228209964931011,
+      "p90_proba": 0.020972033962607384,
+      "p99_proba": 0.032546333968639374,
+      "auc_vs_normal": 0.5697922072148061
+    },
+    {
+      "family": "Reconnaissance",
+      "n_rows": 6972,
+      "n_detected_at_0.5": 1,
+      "recall_at_0.5": 0.00014343086632243257,
+      "n_detected_at_op": 0,
+      "recall_at_op": 0.0,
+      "mean_proba": 0.002926815486835775,
+      "p50_proba": 0.0027905339375138283,
+      "p90_proba": 0.0027905339375138283,
+      "p99_proba": 0.004597067832946777,
+      "auc_vs_normal": 0.7589084114797059
+    },
+    {
+      "family": "Shellcode",
+      "n_rows": 1148,
+      "n_detected_at_0.5": 0,
+      "recall_at_0.5": 0.0,
+      "n_detected_at_op": 0,
+      "recall_at_op": 0.0,
+      "mean_proba": 0.008356775401544657,
+      "p50_proba": 0.001666076248511672,
+      "p90_proba": 0.029111141338944435,
+      "p99_proba": 0.08001074075698834,
+      "auc_vs_normal": 0.7521884262014185
+    },
+    {
+      "family": "Worms",
+      "n_rows": 155,
+      "n_detected_at_0.5": 0,
+      "recall_at_0.5": 0.0,
+      "n_detected_at_op": 0,
+      "recall_at_op": 0.0,
+      "mean_proba": 0.003099115608229993,
+      "p50_proba": 0.001666076248511672,
+      "p90_proba": 0.004597067832946777,
+      "p99_proba": 0.020972033962607384,
+      "auc_vs_normal": 0.6761874340762326
+    }
+  ],
+  "benign": {
+    "n_normal": 68016,
+    "n_fp_at_0.5": 117,
+    "fpr_at_0.5": 0.0017201834862385322,
+    "n_fp_at_op": 0,
+    "fpr_at_op": 0.0,
+    "mean_proba_normal": 0.00437673688744808
+  },
+  "concentration": {
+    "at_0.5": {
+      "total_detections": 519,
+      "n_families_with_any_detection": 7,
+      "top_family": "Exploits",
+      "top_family_share": 0.7533718689788054
+    },
+    "at_op": {
+      "total_detections": 15,
+      "n_families_with_any_detection": 2,
+      "top_family": "Fuzzers",
+      "top_family_share": 0.6666666666666666
+    }
+  },
+  "model_sha256": "c89f8a698c19b6854c23ba7bc333efab328a85ffb6fdab094be315e5fdb19261",
+  "test_cross_sha256": "19ba5e0126492e7c4960ceb7d076e173a3fca3adec529db455cbed006dce2a3f",
+  "generated_at_utc": "2026-11-22T17:22:30.040644Z"
+}
