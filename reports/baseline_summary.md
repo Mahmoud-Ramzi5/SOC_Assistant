@@ -151,6 +151,23 @@ Four XGBoost variants trained on the same deduplicated split: v4 (4 raw-count fe
 
 **Implication for Path C:** breaking past 0.618 requires a training-time intervention. Recommended sequence: (1) attack-family subgroup analysis to determine whether the failure is diffuse or concentrated, then (2) domain-adversarial training or few-shot fine-tuning depending on the diagnostic. See `reports/path_c_feature_ablation.md`.
 
+## Path C phase transition: diagnostics complete
+
+Three milestones tested every cheap cross-dataset intervention. All failed, with quantified evidence:
+
+| Lever | Result |
+|---|---|
+| Feature addition (v2b) | Degraded cross AUC to 0.562 |
+| Feature removal (v4/v5a/v5b) | Collapsed to random (0.474–0.514) |
+| Class weighting | No cross-dataset effect |
+| Calibration | Cannot help detection (monotonic; ROC invariant) |
+| Threshold tuning (per-family FPR budgets) | <1% recall for every family at FPR=0.001 |
+| Model class change | Marginal in-domain (0.2 AUC points), fragile 1-FP margin |
+
+**The ROC curve is the answer.** AUC values of 0.62–0.76 per family describe ranking quality across the full ROC; the SOC-relevant left edge (FPR 0.001–0.01) is uniformly poor. The model's cross-dataset signal is real but situated at FPRs too high for deployment. Only training-time interventions that change the ROC curve — fine-tuning, domain-adversarial training, or a new feature representation — can improve detection at SOC-relevant operating points.
+
+**Next milestone: fine-tuning.** See `reports/path_c_phase_transition.md` for the design.
+
 ## Class-weight variants (v1.5)
 
 Comparison at each model's own `production_f1_optimal` operating point:
