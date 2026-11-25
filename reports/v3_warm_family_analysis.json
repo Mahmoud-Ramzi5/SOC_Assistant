@@ -1,0 +1,104 @@
+{
+  "model": "models/soc_model_xgb_v7_finetuned_warm.joblib",
+  "model_sha256": "baa831a0fc821fcb97ad2151546cb58206d36eee45e40f4f4fc39bf9088aa403",
+  "evaluation": "reports/v3_warm_cross.json",
+  "operating_threshold": 0.9949625730514526,
+  "reconstruction": {
+    "row_by_row_match": true,
+    "reconstructed_rows": 123727,
+    "test_cross_rows": 123727
+  },
+  "confusion_at_operating_threshold": {
+    "tn": 68016,
+    "fp": 0,
+    "fn": 55701,
+    "tp": 10
+  },
+  "families": [
+    {
+      "family": "Analysis",
+      "n_rows": 459,
+      "auc_vs_normal": 0.8282609974123737,
+      "n_detected_at_operating_threshold": 0,
+      "recall_at_operating_threshold": 0.0,
+      "mean_proba": 0.16330191493034363,
+      "p99_proba": 0.5439432263374329
+    },
+    {
+      "family": "Backdoor",
+      "n_rows": 389,
+      "auc_vs_normal": 0.8838145183138522,
+      "n_detected_at_operating_threshold": 0,
+      "recall_at_operating_threshold": 0.0,
+      "mean_proba": 0.20624710619449615,
+      "p99_proba": 0.796006441116333
+    },
+    {
+      "family": "DoS",
+      "n_rows": 3655,
+      "auc_vs_normal": 0.8765156689614513,
+      "n_detected_at_operating_threshold": 8,
+      "recall_at_operating_threshold": 0.002188782489740082,
+      "mean_proba": 0.2015070617198944,
+      "p99_proba": 0.7172766923904419
+    },
+    {
+      "family": "Exploits",
+      "n_rows": 25413,
+      "auc_vs_normal": 0.9045971559019313,
+      "n_detected_at_operating_threshold": 2,
+      "recall_at_operating_threshold": 7.869987801518908e-05,
+      "mean_proba": 0.2194100022315979,
+      "p99_proba": 0.7895324230194092
+    },
+    {
+      "family": "Fuzzers",
+      "n_rows": 16311,
+      "auc_vs_normal": 0.8551285355744229,
+      "n_detected_at_operating_threshold": 0,
+      "recall_at_operating_threshold": 0.0,
+      "mean_proba": 0.17365580797195435,
+      "p99_proba": 0.4424666166305542
+    },
+    {
+      "family": "Generic",
+      "n_rows": 1209,
+      "auc_vs_normal": 0.842769546609867,
+      "n_detected_at_operating_threshold": 0,
+      "recall_at_operating_threshold": 0.0,
+      "mean_proba": 0.1813821792602539,
+      "p99_proba": 0.494587242603302
+    },
+    {
+      "family": "Reconnaissance",
+      "n_rows": 6972,
+      "auc_vs_normal": 0.9647774799672527,
+      "n_detected_at_operating_threshold": 0,
+      "recall_at_operating_threshold": 0.0,
+      "mean_proba": 0.23411016166210175,
+      "p99_proba": 0.4090122580528259
+    },
+    {
+      "family": "Shellcode",
+      "n_rows": 1148,
+      "auc_vs_normal": 0.8778672734412972,
+      "n_detected_at_operating_threshold": 0,
+      "recall_at_operating_threshold": 0.0,
+      "mean_proba": 0.19607821106910706,
+      "p99_proba": 0.428054541349411
+    },
+    {
+      "family": "Worms",
+      "n_rows": 155,
+      "auc_vs_normal": 0.9161017616348337,
+      "n_detected_at_operating_threshold": 0,
+      "recall_at_operating_threshold": 0.0,
+      "mean_proba": 0.21725453436374664,
+      "p99_proba": 0.3438500165939331
+    }
+  ],
+  "aggregate_auc_vs_normal": 0.8931682047948822,
+  "n_normal": 68016,
+  "normal_fpr_at_operating_threshold": 0.0,
+  "generated_at_utc": "2026-11-25T09:52:43.031964Z"
+}
