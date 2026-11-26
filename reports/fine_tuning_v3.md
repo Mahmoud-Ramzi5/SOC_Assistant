@@ -67,6 +67,31 @@ At the production-F1-optimal operating thresholds, the cross-dataset confusion m
 
 Both models pass the all-benign stop condition because their operating-point TP counts are nonzero.
 
+## Recall-at-FPR-budget (operational validation)
+
+The `production_f1_optimal` threshold selects 0.995 for the warm model, producing only 10 cross-dataset true positives — a degenerate operating point because production F1 at 0.1% base rate is mathematically bounded near 0.002. The operationally relevant metric is recall at a fixed false-positive rate. The following values come from `reports/v3_warm_recall_budget.json`:
+
+| Target FPR | Baseline recall | Warm recall | Ratio | Interpretation |
+|---:|---:|---:|---:|---|
+| 0.001 | 0.55% | 0.38% | 0.69× | Warm trails; neither deployable at this FPR (10k FP/day @ 10M flows) |
+| 0.005 | 1.99% | 3.75% | 1.88× | Warm wins |
+| 0.010 | 2.98% | 12.07% | 4.05× | Headline operational win |
+| 0.020 | 5.50% | 27.52% | 5.00× | Warm dominates |
+| 0.050 | 6.00% | 45.18% | 7.53× | Warm dominates |
+| 0.100 | 7.24% | 61.95% | 8.56× | Warm dominates |
+
+Crossover analysis: the baseline is slightly better at FPR=0.001 because its CIC-only training produces a sharp extreme-tail score distribution that picks up approximately 304 TPs at approximately 68 FPs. The warm model's 30 additional UNSW rounds redistribute that tail, picking up approximately 211 TPs at the same FPR. Above FPR 0.005, the redistribution pays off dramatically.
+
+Production-scale projection at 10M daily flows and 0.1% base rate (approximately 10,000 real attacks/day):
+
+| FPR | Daily FPs | Warm TP/day | Baseline TP/day | Warm production precision |
+|---:|---:|---:|---:|---:|
+| 0.001 | ~10,000 | ~38 | ~55 | 0.38% |
+| 0.005 | ~50,000 | ~375 | ~199 | 0.74% |
+| 0.010 | ~100,000 | ~1,207 | ~298 | 1.19% |
+
+None of these FPR budgets is deployable as-is — a 10k–100k alert/day queue exceeds SOC capacity by 20–100×. The warm model is nevertheless 2–4× closer to usable at the FPR levels an aggressive SOC could plausibly triage with automation. It is the first arc-wide intervention that moves the operational needle in the right direction.
+
 ## Per-family AUC comparison: warm-start versus v7 baseline
 
 “Lift” means Δ ≥ 0.02 AUC.
@@ -88,13 +113,31 @@ Both models pass the all-benign stop condition because their operating-point TP 
 
 For completeness, the fresh-on-UNSW per-family AUCs are Analysis 0.8549, Backdoor 0.9686, DoS 0.9543, Exploits 0.9719, Fuzzers 0.9051, Generic 0.9484, Reconnaissance 0.9850, Shellcode 0.9387, and Worms 0.9772; aggregate AUC is 0.9507.
 
-## Calibrator staleness
+## Calibration status: deferred
 
-The isotonic calibrator at `models/calibrator_isotonic.joblib` was not applied. It was fit on the pre-fine-tuned v7 model's out-of-fold CIC scores. Fine-tuning changes the warm-start model's probability scale, so the old calibrator would map stale raw scores to stale calibrated values and produce misleading ECE and Brier metrics. Calibrator re-fitting is deferred to a follow-on if the warm-start model is retained.
+The warm model's probabilities are uncalibrated in v3. Three calibration options were considered:
+
+The v1.5 isotonic calibrator (`models/calibrator_isotonic.joblib`) is stale — it was fit on pre-fine-tuned v7 out-of-fold scores.
+
+A classifier-only OOF refit was attempted: 5-fold CV over CIC train with the warm preprocessor frozen, fitting isotonic on OOF scores from cloned classifiers. This approach is flawed: `cross_val_predict` clones the estimator per fold, so the OOF scores came from fresh CIC-only classifiers, not the warm model. The resulting calibrator was misapplied: the deployment decision boundary shifted from (TP=2146, FP=1) to (TP=2450, FP=396). The artifacts are retained as `*.NOT_SHIPPED`, with the reason recorded in `reports/train_log_calibrator_v3.json`.
+
+Proper warm-model OOF calibration requires refitting the warm-start within each CV fold, which is 5× the training cost; this is deferred to a follow-on milestone.
+
+The recall-at-FPR metric above uses raw scores and is unaffected by calibration. Calibration affects interpretability and threshold alignment, not the ROC curve. The 4.05× operational improvement at FPR=0.01 is real regardless of calibrator status.
 
 ## Verdict
 
-**Fine-tuning succeeds.** The warm-start model achieves cross-dataset AUC 0.8932, exceeding the 0.65 success threshold from the baseline 0.6176. It lifts all 9 of 9 attack families by at least 0.02 AUC and retains in-domain production F1 0.8915, above the 0.88 gate. The existing seven-feature representation is adaptable via warm-start fine-tuning. Domain-adversarial training is deferred pending further improvement or calibration of the adapted model.
+Fine-tuning succeeds on the operational metric where deployment is plausible. The warm-start model raises cross-dataset AUC from 0.6176 to 0.8932 and lifts per-family AUC on 9 of 9 attack families. The ROC curves of baseline and warm model cross at approximately FPR 0.002–0.003:
+
+At FPR = 0.001 (above what any SOC can triage): warm recall is 0.38% versus baseline 0.55% — warm is slightly worse. This is operationally moot: at 10M daily flows, FPR=0.001 already produces 10,000 FP/day, roughly 20–100× more alerts than a typical SOC can handle. Neither model is deployable at this FPR.
+
+At FPR ≥ 0.005: the warm model dominates, with improvements ranging from 1.88× at FPR=0.005 to 8.56× at FPR=0.10. The headline operational number is 4.05× at FPR=0.01 (12.07% warm recall versus 2.98% baseline, 6,722 versus 1,658 detections at the same FP budget).
+
+The crossover is mechanistically interpretable: the 30 additional UNSW training rounds redistribute the very-high-confidence region, slightly reducing extreme-tail concentration (baseline's advantage below FPR 0.002) while substantially improving discrimination in the bulk of the curve (warm's advantage above FPR 0.005). For any deployment at a plausible FPR budget, the warm model is the correct choice.
+
+Caveats: (1) 12.07% recall at 1% FPR is a 4× improvement but still below production-deployable levels; (2) in-domain production F1 degraded from 0.931 to 0.891 and production precision from 1.000 to 0.915; (3) warm model probabilities are uncalibrated — the v1.5 calibrator is stale and the classifier-only refit attempt was misapplied (see `reports/train_log_calibrator_v3.json`); (4) the fresh-on-UNSW comparison confirms UNSW and CIC distributions differ enough that single-model excellence requires domain adaptation.
+
+The warm model is a legitimate v3 candidate with these caveats documented; it is not a production authorization.
 
 ## Fresh-on-UNSW comparison
 

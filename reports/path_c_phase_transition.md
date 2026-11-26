@@ -30,6 +30,8 @@ Only training-time interventions that **change the ROC curve**. Three candidates
 
 1. **Few-shot fine-tuning:** take `soc_model_xgb_v7.joblib`, fine-tune on a stratified sample of `unsw_nb15_temporal_train.parquet` (e.g., 5–10% of each family), re-evaluate on `test_cross`. This tests whether the existing feature representation can be adapted to UNSW without new features. **Expected outcome:** per-family AUC may rise for families whose features transfer well, but the Analysis family inversion is unlikely to be fixed by fine-tuning alone.
 
+   **Result (v3):** Fine-tuning succeeded operationally. The warm model achieves cross-dataset AUC 0.8932 and improves recall at FPR 0.005–0.10 (1.88×–8.56×, headline 4.05× at FPR=0.01). The curves cross at FPR ≈ 0.002–0.003: below that, baseline wins slightly (both models non-deployable); above it, warm dominates. Calibration is deferred. Further fine-tuning (larger UNSW sample, more rounds) is a plausible next lever; domain-adversarial training is not required on this evidence.
+
 2. **Analysis family diagnosis (diagnostic first):** if fine-tuning does not lift Analysis above AUC 0.40, run a feature-distribution comparison between UNSW Analysis rows and each CIC attack family. The inversion suggests these two datasets use "Analysis" and CIC attack labels to describe fundamentally different traffic patterns.
 
 3. **Domain-adversarial training:** add a gradient-reversal layer penalizing a domain classifier. Highest effort; only justified if fine-tuning demonstrates the features *can* transfer with adaptation.

@@ -1,0 +1,59 @@
+{
+  "experiment": "v3 warm-model calibrator refit",
+  "warm_model": "soc_model_xgb_v7_finetuned_warm.joblib",
+  "warm_model_sha256": "baa831a0fc821fcb97ad2151546cb58206d36eee45e40f4f4fc39bf9088aa403",
+  "train_path": "data/processed/train.parquet",
+  "train_sha256": "02baa7f9149fefcc87649792fb9112494f5679ba07b39ffa39be3f0febe18156",
+  "row_counts": {
+    "train": 59589,
+    "positive": 9880,
+    "negative": 49709,
+    "oof": 59589
+  },
+  "cross_validation": {
+    "method": "classifier-only cross_val_predict on frozen warm preprocessor transform",
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42,
+    "preprocessor_frozen": true
+  },
+  "oof_sha256": "3729eb9a06e23af18d7d5bf95d7ac08961eec9154fdd3aeea71412252a90e404",
+  "calibrators": {
+    "isotonic": {
+      "path": "calibrator_isotonic_v3.joblib.NOT_SHIPPED",
+      "sha256": "8bbfdf411af1c71828c08b91ce0bdd705fb8d1978b7537aa12aaa00510219e3c",
+      "out_of_bounds": "clip"
+    },
+    "platt": {
+      "path": "calibrator_platt_v3.joblib.NOT_SHIPPED",
+      "sha256": "71c1f3113a67aa227dce663eb6a23ac835d487f277e5f78b52b28ecd081b1bd5",
+      "C": 10000000000.0
+    }
+  },
+  "library_versions": {
+    "python": "3.12.3",
+    "scikit-learn": "1.6.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "joblib": "1.6.0",
+    "xgboost": "3.4.1"
+  },
+  "generated_at_utc": "2026-11-25T10:01:04.572797Z",
+  "shipped": false,
+  "reason": "Classifier-only 5-fold OOF via cross_val_predict clones the estimator per fold; calibrator fit on fresh-CIC-only classifier scores but applied to warm model scores. Distribution mismatch caused the deployment operating point to shift under calibration. Proper warm-model calibration requires fold-refitting the warm-start within each CV fold; deferred.",
+  "post_calibration_confusion_matrix_shift": {
+    "original_warm": {
+      "tn": 12427,
+      "fp": 1,
+      "fn": 324,
+      "tp": 2146
+    },
+    "after_isotonic": {
+      "tn": 12032,
+      "fp": 396,
+      "fn": 20,
+      "tp": 2450
+    },
+    "interpretation": "The isotonic calibrator collapses high-confidence scores into ties; because it was fit on a different score distribution, the calibrated F1-optimal threshold selects a different operating point. This is expected behavior for a misapplied calibrator and validates the assertion that fired."
+  }
+}
