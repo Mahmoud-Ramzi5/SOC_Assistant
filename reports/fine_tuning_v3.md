@@ -127,7 +127,7 @@ The recall-at-FPR metric above uses raw scores and is unaffected by calibration.
 
 ## Verdict
 
-Fine-tuning succeeds on the operational metric where deployment is plausible. The warm-start model raises cross-dataset AUC from 0.6176 to 0.8932 and lifts per-family AUC on 9 of 9 attack families. The ROC curves of baseline and warm model cross at approximately FPR 0.002–0.003:
+Fine-tuning succeeds on the operational metric where deployment is plausible. The warm-start model raises cross-dataset AUC from 0.6176 to 0.8932 and lifts per-family AUC on 9 of 9 attack families. The ROC curves of baseline and warm model cross between FPR 0.001 and 0.005 (warm is behind at 0.001, ahead at 0.005; the exact crossover point is not sampled):
 
 At FPR = 0.001 (above what any SOC can triage): warm recall is 0.38% versus baseline 0.55% — warm is slightly worse. This is operationally moot: at 10M daily flows, FPR=0.001 already produces 10,000 FP/day, roughly 20–100× more alerts than a typical SOC can handle. Neither model is deployable at this FPR.
 

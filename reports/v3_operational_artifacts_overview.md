@@ -1,3 +1,5 @@
+> **Status note (post-stop):** This document describes the state at the moment the post-calibration preservation assertion fired. After that stop, the calibration artifacts were renamed to `*.NOT_SHIPPED` and the v3 report (`reports/fine_tuning_v3.md`), baseline summary (`reports/baseline_summary.md`), and phase-transition document (`reports/path_c_phase_transition.md`) were updated with the corrected operational findings (4.05× recall at FPR=0.01; crossover between FPR 0.001 and 0.005). See those three files for the committed final state.
+
 # v3 operational artifacts — contents overview
 
 This document summarizes the purpose, internal contents, provenance, and important interpretation notes for the v3 operational-validation artifacts. The linked files remain the detailed or authoritative artifacts.
