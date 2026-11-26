@@ -38,6 +38,10 @@ v3 warm remains the recommended deployment model for SOCs with human-review tria
 
 The 7-feature schema's cross-dataset ceiling is bounded: at FPR=0.01, the best unsupervised result (v3 warm, 12.22%) and the best supervised result (DANN-sup, 12.58%) are within measurement noise. No method tested in this arc breaks 15% recall at FPR=0.01. Further improvement requires new features or new datasets, not new training methods.
 
+## Known gaps
+
+Harness production_f1_optimal gap: The v3b evaluation JSONs (v3b_**indomain.json, v3b**_cross.json) contain threshold_sweep.f1_optimal but not threshold_sweep.production_f1_optimal. This means the "in-domain production F1" comparison between MLP-based models and v3 warm XGBoost cannot be computed from the committed JSONs. The in-domain comparison in this report uses macro F1 at threshold 0.5, which is a different metric. The cross-dataset recall-at-FPR comparison (the primary test of DANN) is unaffected. A re-run of the harness on the three MLP models with --base-rate 0.001 --production-precision-floor 0.70 would close the gap; this is deferred to a documentation-refresh pass.
+
 ## Structural insight retained for future work
 
 The DANN architecture's gradient-reversal layer is the mechanism that prevents the v3-A failure mode. If future work adds new features or new datasets to the model, DANN's adversarial regularizer should be the default training approach rather than unconstrained fine-tuning — it eliminates the narrow-hyperparameter-sweet-spot problem that made v3-A dangerous.
