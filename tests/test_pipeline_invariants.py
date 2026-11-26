@@ -46,6 +46,9 @@ EXPECTED_FEATURES_BY_MODEL = {
     "soc_model_xgb_v7.joblib": V1_FEATURES,
     "soc_model_xgb_v7_finetuned_warm.joblib": V1_FEATURES,
     "soc_model_xgb_v7_finetuned_fresh.joblib": V1_FEATURES,
+    "soc_model_mlp_source_only.joblib": V1_FEATURES,
+    "soc_model_mlp_dann_unsup.joblib": V1_FEATURES,
+    "soc_model_mlp_dann_sup.joblib": V1_FEATURES,
 }
 DATA_PATH_BY_MODEL = {
     "soc_model_xgb_v2b.joblib": ROOT / "data" / "processed" / "v2b" / "test.parquet",

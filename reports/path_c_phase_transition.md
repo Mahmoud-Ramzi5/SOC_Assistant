@@ -36,6 +36,8 @@ Only training-time interventions that **change the ROC curve**. Three candidates
 
 3. **Domain-adversarial training:** add a gradient-reversal layer penalizing a domain classifier. Highest effort; only justified if fine-tuning demonstrates the features *can* transfer with adaptation.
 
+   **Result (v3b):** DANN tested with an MLP encoder. Unsupervised DANN underperforms v3 warm (2.76% vs 12.22% recall at FPR=0.01). Supervised DANN matches v3 warm at FPR=0.01 and exceeds it at extreme low FPR. DANN structurally prevents v3-A's catastrophic forgetting. The 7-feature cross-dataset ceiling is ~15% recall at FPR=0.01 across all tested methods. Further improvement requires new features or datasets, not new training approaches. See `reports/v3b_dann_report.md`.
+
 ## Recommended next milestone
 
 **Fine-tuning as the opening experiment.** It is the cheapest training intervention that can change the ROC curve. The design decisions are:
