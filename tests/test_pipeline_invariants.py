@@ -46,6 +46,7 @@ EXPECTED_FEATURES_BY_MODEL = {
     "soc_model_xgb_v7.joblib": V1_FEATURES,
     "soc_model_xgb_v7_finetuned_warm.joblib": V1_FEATURES,
     "soc_model_xgb_v7_finetuned_fresh.joblib": V1_FEATURES,
+    "soc_model_xgb_v7_finetuned_cse2018.joblib": V1_FEATURES,
     "soc_model_mlp_source_only.joblib": V1_FEATURES,
     "soc_model_mlp_dann_unsup.joblib": V1_FEATURES,
     "soc_model_mlp_dann_sup.joblib": V1_FEATURES,
@@ -58,6 +59,7 @@ DATA_PATH_BY_MODEL = {
     "soc_model_xgb_v7.joblib": ROOT / "data" / "processed" / "path_c" / "v7" / "test.parquet",
     "soc_model_xgb_v7_finetuned_warm.joblib": TEST_PATH,
     "soc_model_xgb_v7_finetuned_fresh.joblib": TEST_PATH,
+    "soc_model_xgb_v7_finetuned_cse2018.joblib": ROOT / "data" / "processed" / "v4_cse2018" / "test.parquet",
 }
 
 
