@@ -1,0 +1,152 @@
+{
+  "n_samples": 123727,
+  "class_balance": {
+    "neg": 68016,
+    "pos": 55711
+  },
+  "threshold": 0.5,
+  "auc_roc": 0.43486497921898504,
+  "brier": 0.4490233537460616,
+  "ece": 0.44933546004824715,
+  "mcc": 0.0,
+  "balanced_accuracy": 0.5,
+  "confusion_matrix": {
+    "tn": 68016,
+    "fp": 0,
+    "fn": 55711,
+    "tp": 0
+  },
+  "confusion_matrix_normalized": [
+    [
+      1.0,
+      0.0
+    ],
+    [
+      1.0,
+      0.0
+    ]
+  ],
+  "classification_report": {
+    "0": {
+      "precision": 0.54972641379812,
+      "recall": 1.0,
+      "f1-score": 0.7094496278873283,
+      "support": 68016.0
+    },
+    "1": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 55711.0
+    },
+    "accuracy": 0.54972641379812,
+    "macro avg": {
+      "precision": 0.27486320689906,
+      "recall": 0.5,
+      "f1-score": 0.3547248139436642,
+      "support": 123727.0
+    },
+    "weighted avg": {
+      "precision": 0.30219913002734194,
+      "recall": 0.54972641379812,
+      "f1-score": 0.3900031997089118,
+      "support": 123727.0
+    }
+  },
+  "threshold_sweep": {
+    "f1_optimal": {
+      "threshold": 6.656781624769792e-05,
+      "precision": 0.4558690540784952,
+      "recall": 0.9953330581034266,
+      "f1": 0.6253319725512971,
+      "production": {
+        "tpr": 0.9953330581034266,
+        "fpr": 0.9731092684074335,
+        "production_precision": 0.001022814559064542,
+        "production_f1": 0.002043529166393087
+      }
+    },
+    "precision_floor_optimal": {
+      "threshold": 0.018734591081738472,
+      "precision": 0.9261447562776958,
+      "recall": 0.011254509881351977,
+      "f1": 0.022238774207278145,
+      "production": {
+        "tpr": 0.011254509881351977,
+        "fpr": 0.0007351211479651851,
+        "production_precision": 0.015093747358724487,
+        "production_f1": 0.012894418575587131
+      }
+    },
+    "recall_floor_optimal": {
+      "threshold": 6.656781624769792e-05,
+      "precision": 0.4558690540784952,
+      "recall": 0.9953330581034266,
+      "f1": 0.6253319725512971,
+      "production": {
+        "tpr": 0.9953330581034266,
+        "fpr": 0.9731092684074335,
+        "production_precision": 0.001022814559064542,
+        "production_f1": 0.002043529166393087
+      }
+    },
+    "production_precision_floor_optimal": {
+      "threshold": 0.2303713858127594,
+      "test_precision": 1.0,
+      "test_recall": 1.794977652528226e-05,
+      "test_f1": 3.5898908673176336e-05,
+      "production_precision": 1.0,
+      "production_recall": 1.794977652528226e-05,
+      "production_f1": 3.5898908673176336e-05
+    },
+    "production_f1_optimal": {
+      "threshold": 0.15563514828681946,
+      "test_precision": 1.0,
+      "test_recall": 0.00016154798872754036,
+      "test_f1": 0.0003230437903804738,
+      "production_precision": 1.0,
+      "production_recall": 0.00016154798872754036,
+      "production_f1": 0.0003230437903804738
+    }
+  },
+  "projection": {
+    "daily_flows": 10000000,
+    "base_rate": 0.001,
+    "true_positives_per_day": 0.0,
+    "false_positives_per_day": 0.0,
+    "total_alerts_per_day": 0.0
+  },
+  "provenance": {
+    "model_path": "/home/ubuntu/SOC_Assistant_KE/models/soc_model_xgb_v7_iat_flags_p31.joblib",
+    "model_sha256": "d1348d1a8f01bbb76e076783807cb04ea0796235f3ad07e426b8c21f62dc3545",
+    "data_path": "/home/ubuntu/SOC_Assistant_KE/data/processed/v4_p31/v7_iat_flags_test_cross_p31.parquet",
+    "data_sha256": "97475db08eec456e78ada6fa6810b4e85d551b87741fc6211d531f0705f0f637",
+    "sklearn": "1.6.1",
+    "python": "3.12.3",
+    "generated_at_utc": "2026-11-28T13:16:00Z",
+    "model_classes": [
+      "0",
+      "1"
+    ],
+    "positive_class": "1",
+    "features_used": [
+      "flow_duration_seconds",
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes",
+      "src_mean_packet_bytes",
+      "dst_mean_packet_bytes",
+      "flow_iat_mean",
+      "flow_iat_std",
+      "fwd_iat_mean",
+      "bwd_iat_mean",
+      "syn_flag_count",
+      "fin_flag_count",
+      "rst_flag_count",
+      "psh_flag_count",
+      "ack_flag_count",
+      "urg_flag_count"
+    ]
+  }
+}

@@ -47,6 +47,11 @@ EXPECTED_FEATURES_BY_MODEL = {
     "soc_model_xgb_v7_finetuned_warm.joblib": V1_FEATURES,
     "soc_model_xgb_v7_finetuned_fresh.joblib": V1_FEATURES,
     "soc_model_xgb_v7_finetuned_cse2018.joblib": V1_FEATURES,
+    "soc_model_xgb_v7_p31.joblib": V1_FEATURES,
+    "soc_model_xgb_v7_iat_p31.joblib": V1_FEATURES + ["flow_iat_mean", "flow_iat_std", "fwd_iat_mean", "bwd_iat_mean"],
+    "soc_model_xgb_v7_flags_p31.joblib": V1_FEATURES + ["syn_flag_count", "fin_flag_count", "rst_flag_count", "psh_flag_count", "ack_flag_count", "urg_flag_count"],
+    "soc_model_xgb_v7_iat_flags_p31.joblib": V1_FEATURES + ["flow_iat_mean", "flow_iat_std", "fwd_iat_mean", "bwd_iat_mean", "syn_flag_count", "fin_flag_count", "rst_flag_count", "psh_flag_count", "ack_flag_count", "urg_flag_count"],
+    "soc_model_xgb_v7_no_port_p31.joblib": V1_FEATURES,
     "soc_model_mlp_source_only.joblib": V1_FEATURES,
     "soc_model_mlp_dann_unsup.joblib": V1_FEATURES,
     "soc_model_mlp_dann_sup.joblib": V1_FEATURES,
@@ -60,6 +65,11 @@ DATA_PATH_BY_MODEL = {
     "soc_model_xgb_v7_finetuned_warm.joblib": TEST_PATH,
     "soc_model_xgb_v7_finetuned_fresh.joblib": TEST_PATH,
     "soc_model_xgb_v7_finetuned_cse2018.joblib": ROOT / "data" / "processed" / "v4_cse2018" / "test.parquet",
+    "soc_model_xgb_v7_p31.joblib": ROOT / "data" / "processed" / "v4_p31" / "v7_test_p31.parquet",
+    "soc_model_xgb_v7_iat_p31.joblib": ROOT / "data" / "processed" / "v4_p31" / "v7_iat_test_p31.parquet",
+    "soc_model_xgb_v7_flags_p31.joblib": ROOT / "data" / "processed" / "v4_p31" / "v7_flags_test_p31.parquet",
+    "soc_model_xgb_v7_iat_flags_p31.joblib": ROOT / "data" / "processed" / "v4_p31" / "v7_iat_flags_test_p31.parquet",
+    "soc_model_xgb_v7_no_port_p31.joblib": ROOT / "data" / "processed" / "v4_p31" / "v7_no_port_test_p31.parquet",
 }
 
 

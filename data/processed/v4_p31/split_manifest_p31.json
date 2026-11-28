@@ -1,0 +1,173 @@
+{
+  "features": {
+    "v7": [
+      "flow_duration_seconds",
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes",
+      "src_mean_packet_bytes",
+      "dst_mean_packet_bytes"
+    ],
+    "v7_iat": [
+      "flow_duration_seconds",
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes",
+      "src_mean_packet_bytes",
+      "dst_mean_packet_bytes",
+      "flow_iat_mean",
+      "flow_iat_std",
+      "fwd_iat_mean",
+      "bwd_iat_mean"
+    ],
+    "v7_flags": [
+      "flow_duration_seconds",
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes",
+      "src_mean_packet_bytes",
+      "dst_mean_packet_bytes",
+      "syn_flag_count",
+      "fin_flag_count",
+      "rst_flag_count",
+      "psh_flag_count",
+      "ack_flag_count",
+      "urg_flag_count"
+    ],
+    "v7_iat_flags": [
+      "flow_duration_seconds",
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes",
+      "src_mean_packet_bytes",
+      "dst_mean_packet_bytes",
+      "flow_iat_mean",
+      "flow_iat_std",
+      "fwd_iat_mean",
+      "bwd_iat_mean",
+      "syn_flag_count",
+      "fin_flag_count",
+      "rst_flag_count",
+      "psh_flag_count",
+      "ack_flag_count",
+      "urg_flag_count"
+    ],
+    "v7_no_port": [
+      "flow_duration_seconds",
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes",
+      "src_mean_packet_bytes",
+      "dst_mean_packet_bytes"
+    ]
+  },
+  "key": [
+    "flow_duration_seconds",
+    "src_packets",
+    "dst_packets",
+    "src_bytes",
+    "dst_bytes",
+    "src_mean_packet_bytes",
+    "dst_mean_packet_bytes",
+    "label"
+  ],
+  "variant_rows": {
+    "v7": {
+      "train": {
+        "rows": 59589,
+        "sha256": "02baa7f9149fefcc87649792fb9112494f5679ba07b39ffa39be3f0febe18156"
+      },
+      "test": {
+        "rows": 14898,
+        "sha256": "21bafe81acce3b2caa35e6c46d34c7f7d6b5ccbbbaa57697381b17a934df31eb"
+      },
+      "test_cross": {
+        "rows": 123727,
+        "sha256": "19ba5e0126492e7c4960ceb7d076e173a3fca3adec529db455cbed006dce2a3f"
+      },
+      "test_cse2018": {
+        "rows": 103063,
+        "sha256": "99adaa310888882c8a9380a959f85f1e61e6d012047cf4b2a72bda323ba42f51"
+      }
+    },
+    "v7_iat": {
+      "train": {
+        "rows": 59589,
+        "sha256": "e1b81bb652bc45e23b5525601dfbbb9f3bd9789ba09da399d729c2aae9f340a3"
+      },
+      "test": {
+        "rows": 14898,
+        "sha256": "6ea98126720da152567e72b126de50abc90106560ed0e8869b806f8a88d1e404"
+      },
+      "test_cross": {
+        "rows": 123727,
+        "sha256": "28c4d40431760fdb3f5cf3bb14fd841a84e9903f2088f13a1f6bf974fb1db991"
+      },
+      "test_cse2018": {
+        "rows": 103063,
+        "sha256": "f87931c3e8a49d6ffb0120f2394673f89225df8b57812e6605c660de79c61dfb"
+      }
+    },
+    "v7_flags": {
+      "train": {
+        "rows": 59589,
+        "sha256": "31a5dfee22e0c6232f48951d1b744c7b320433f438777ca249bb1103bed3627a"
+      },
+      "test": {
+        "rows": 14898,
+        "sha256": "1ac1e78996ea4819ebd0a4cd9c75a678531e10be05d31424c32653f1f654e63a"
+      },
+      "test_cross": {
+        "rows": 123727,
+        "sha256": "2ba4f5426572cbace1ea75ab8c05e0ff5c60781b31d8595c2e1d467167071dd4"
+      },
+      "test_cse2018": {
+        "rows": 103063,
+        "sha256": "b4473987f7bb0e1870f17a0ef8d8b555031055cf1d8b812b2b36b0a7046b2f2a"
+      }
+    },
+    "v7_iat_flags": {
+      "train": {
+        "rows": 59589,
+        "sha256": "1658301f4f5135d1ec10bd2383755f8a5a34ad370e25fc236a3e63c6ddf04630"
+      },
+      "test": {
+        "rows": 14898,
+        "sha256": "b4458271c89fd4c88cd5de24d4fc62d6127554817455403c3e41e3c23b4f0068"
+      },
+      "test_cross": {
+        "rows": 123727,
+        "sha256": "97475db08eec456e78ada6fa6810b4e85d551b87741fc6211d531f0705f0f637"
+      },
+      "test_cse2018": {
+        "rows": 103063,
+        "sha256": "1cf48a7b8f744ed021e3d00b892634fa826f0bd44eb3469f7f338b179d9429a8"
+      }
+    },
+    "v7_no_port": {
+      "train": {
+        "rows": 59589,
+        "sha256": "02baa7f9149fefcc87649792fb9112494f5679ba07b39ffa39be3f0febe18156"
+      },
+      "test": {
+        "rows": 14898,
+        "sha256": "21bafe81acce3b2caa35e6c46d34c7f7d6b5ccbbbaa57697381b17a934df31eb"
+      },
+      "test_cross": {
+        "rows": 123727,
+        "sha256": "19ba5e0126492e7c4960ceb7d076e173a3fca3adec529db455cbed006dce2a3f"
+      },
+      "test_cse2018": {
+        "rows": 103063,
+        "sha256": "99adaa310888882c8a9380a959f85f1e61e6d012047cf4b2a72bda323ba42f51"
+      }
+    }
+  },
+  "alias_map": "reports/v4_p31_feature_alias_map.json",
+  "alias_map_sha256": "3cb8f22c0fc8b37aace1e4f68fa73343aaef256661ffc4d872b0fcbc7a31379c"
+}
