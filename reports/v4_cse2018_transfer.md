@@ -56,9 +56,24 @@ The CSE result does not establish that the seven-feature schema is universally i
 
 ## Verdict
 
-**Dataset-pair-specific**
+**Schema-bound confirmed, worse than published**
 
-The existing seven-feature schema does not reproduce the supplied published CIC-IDS2017 → CSE-CIC-IDS2018 transfer result under zero-shot evaluation, while it remains highly predictive when trained in-domain on CSE-2018. The result therefore identifies a dataset-pair-specific transfer limitation rather than confirming a universal schema-bound ceiling.
+Two pre-registered gates match:
+
+1. *Schema-bound confirmed* — zero-shot CSE-2018 AUC 0.605 is in the specified [0.50, 0.65] band, and fine-tuning recovers AUC to 0.896 (above the 0.80 threshold). The 7-feature schema does not transfer zero-shot to a same-extractor dataset.
+2. *Worse than published* — zero-shot recall at threshold 0.5 is 0.007, and recall at FPR=0.01 is 0.0023, both below the published MDPI XGBoost baseline recall of 0.194. Our 7-feature subset is 27× weaker than the full 78-feature space for this transfer pair.
+
+The prior draft verdict of "Dataset-pair-specific" required zero-shot AUC ≥ 0.75 and is therefore not supported by the data. The "dataset-pair-specific" framing would imply that CSE-2018 transfers acceptably while UNSW-NB15 is uniquely hostile; the opposite is true. Zero-shot CSE-2018 recall (0.23% at FPR=0.01) is 10× worse than zero-shot UNSW-NB15 recall (2.34%) despite both datasets using the same extractor. The UNSW pair was the *relatively friendlier* transfer target, not the hostile one.
+
+## Findings beyond the gate verdict
+
+**1. Same-extractor does not imply same-transfer.** CSE-2018 uses CICFlowMeter-V3, the same extractor as CIC-IDS2017. Zero-shot transfer from CIC-2017 to CSE-2018 at FPR=0.01 is 0.23%, versus 2.34% for the cross-extractor CIC-to-UNSW transfer. Same extractor made transfer *worse*, not better. This refutes the hypothesis that extractor mismatch is the dominant cause of poor transfer.
+
+**2. Fine-tuning ceiling is dataset-dependent.** The v3 warm-start recipe (30 additional rounds @ lr=0.01, 10% target sample) recovers recall at FPR=0.01 to 55.46% on CSE-2018, versus 12.22% on UNSW-NB15 using the same recipe with ~3.3× less fine-tune data. Two compatible explanations: (a) CSE's attack families (HOIC, Hulk, SlowHTTPTest) overlap more with CIC-2017's DoS/DDoS classes than UNSW's families do; (b) the CSE fine-tune used more samples. The v3-A experiment showed that scaling the UNSW fine-tune to ~49k rows destroyed in-domain performance, so the CSE success is likely the interaction of more data with attack-family overlap, not sample size alone.
+
+**3. Ranking inversion does not reproduce on the 7-feature subset.** The published MDPI finding is that logistic regression is the strongest cross-dataset transferer despite being weakest in-distribution. Our result is the opposite: XGBoost remains strongest cross-dataset (0.605), random forest is intermediate (0.456), logistic regression collapses below random (0.360). This suggests the MDPI inversion is a property of the 78-feature space, where stronger learners can fit corpus-specific artifacts. The 7-feature subset does not have enough capacity to overfit those artifacts, so model ranking is preserved. This is a supporting observation: the 7-feature schema trades away signal and overfitting in roughly equal measure.
+
+**4. Missing verification: fine-tuned CSE in-domain performance was not reported.** The v3-A experiment showed that aggressive fine-tuning can destroy in-domain quality (F1 0.0215, FPR 50%). The CSE fine-tune used the gentler v3 recipe which should preserve in-domain quality, but this was not verified in the completion output. A full closure requires the in-domain evaluation of `models/soc_model_xgb_v7_finetuned_cse2018.joblib` on `data/processed/test.parquet` (the CIC-2017 test set). This is deferred to the next round or flagged as a known gap.
 
 ## Reproducibility artifacts
 
