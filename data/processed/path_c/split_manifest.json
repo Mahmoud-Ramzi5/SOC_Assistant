@@ -1,0 +1,94 @@
+{
+  "experiment": "Path C feature-invariant ablation",
+  "source_cache": {
+    "cic": "data/raw/cic_ids2017_sample.parquet",
+    "unsw_train": "data/raw/unsw_nb15_temporal_train.parquet",
+    "unsw_test": "data/raw/unsw_nb15_temporal_test.parquet"
+  },
+  "datasets": {
+    "cic_dataset_id": "bvsam/cic-ids-2017",
+    "unsw_dataset_id": "lacg030175/UNSW-NB15",
+    "unsw_config": "temporal",
+    "cic_sample_rows": 100000,
+    "unsw_rows": 257673
+  },
+  "seed": 42,
+  "shared_row_key": [
+    "flow_duration_seconds",
+    "src_packets",
+    "dst_packets",
+    "src_bytes",
+    "dst_bytes",
+    "src_mean_packet_bytes",
+    "dst_mean_packet_bytes",
+    "label"
+  ],
+  "deduplication": {
+    "scope": "combined harmonized CIC + UNSW data before splitting",
+    "rows_before": 357673,
+    "rows_after": 198214,
+    "exact_duplicates_removed": 159459
+  },
+  "split": {
+    "strategy": "stratified, not temporal",
+    "test_size": 0.2,
+    "in_domain_dataset": "CIC-IDS2017",
+    "cross_dataset": "UNSW-NB15",
+    "note": "All four variants share the same split; only the feature subset differs."
+  },
+  "variants": {
+    "v4": [
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes"
+    ],
+    "v5a": [
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes",
+      "src_mean_packet_bytes"
+    ],
+    "v5b": [
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes",
+      "dst_mean_packet_bytes"
+    ],
+    "v7": [
+      "flow_duration_seconds",
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes",
+      "src_mean_packet_bytes",
+      "dst_mean_packet_bytes"
+    ]
+  },
+  "row_counts": {
+    "v4": {
+      "train": 59589,
+      "test": 14898,
+      "test_cross": 123727
+    },
+    "v5a": {
+      "train": 59589,
+      "test": 14898,
+      "test_cross": 123727
+    },
+    "v5b": {
+      "train": 59589,
+      "test": 14898,
+      "test_cross": 123727
+    },
+    "v7": {
+      "train": 59589,
+      "test": 14898,
+      "test_cross": 123727
+    }
+  },
+  "row_counts_identical": true,
+  "label": "label"
+}

@@ -1,0 +1,109 @@
+{
+  "experiment": "v4 CSE-CIC-IDS2018 direct transfer",
+  "source": "official CSE-CIC-IDS2018 processed CSV prefixes",
+  "source_files": [
+    {
+      "path": "data/raw/cse_cic_ids2018/Friday-02-03-2018_TrafficForML_CICFlowMeter_sample200000.csv",
+      "sha256": "b4052fe2c9f0f478ae5336eb07b363459f389807638dceea3a0dc9c84214f01b",
+      "rows": 200000
+    },
+    {
+      "path": "data/raw/cse_cic_ids2018/Friday-16-02-2018_TrafficForML_CICFlowMeter_sample200000.csv",
+      "sha256": "0a81ef0b416e2aca51865c69b17c1a1189301b14e070b43f4b03202b30dd43b7",
+      "rows": 200000
+    },
+    {
+      "path": "data/raw/cse_cic_ids2018/Friday-23-02-2018_TrafficForML_CICFlowMeter_sample200000.csv",
+      "sha256": "c2f195cdc6aeb8d54853da9731ffb52448f08627567312d7939cef95b6d38e43",
+      "rows": 200000
+    },
+    {
+      "path": "data/raw/cse_cic_ids2018/Thursday-01-03-2018_TrafficForML_CICFlowMeter_sample200000.csv",
+      "sha256": "ca8b517ec56e44719b1b05df99b063f0de9c5b47064f17cf8ee4e04700e0f682",
+      "rows": 199988
+    },
+    {
+      "path": "data/raw/cse_cic_ids2018/Wednesday-21-02-2018_TrafficForML_CICFlowMeter_sample200000.csv",
+      "sha256": "e3527cd9c67292548229d0942d4f7acf8304f5273303a5c51f4eb96812f257d1",
+      "rows": 200000
+    }
+  ],
+  "alias_map_path": "reports/v4_cse2018_alias_map.json",
+  "alias_map_sha256": "49872fd50ba90e7d66000052e0c41db05532222843ea5c374ce1723071071008",
+  "features": [
+    "flow_duration_seconds",
+    "src_packets",
+    "dst_packets",
+    "src_bytes",
+    "dst_bytes",
+    "src_mean_packet_bytes",
+    "dst_mean_packet_bytes"
+  ],
+  "output_columns": [
+    "flow_duration_seconds",
+    "src_packets",
+    "dst_packets",
+    "src_bytes",
+    "dst_bytes",
+    "src_mean_packet_bytes",
+    "dst_mean_packet_bytes",
+    "label",
+    "raw_label",
+    "source_file"
+  ],
+  "label_rule": "Benign/BENIGN -> 0; everything else -> 1",
+  "split": {
+    "strategy": "stratified",
+    "test_size": 0.2,
+    "seed": 42
+  },
+  "deduplication": {
+    "key": [
+      "flow_duration_seconds",
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes",
+      "src_mean_packet_bytes",
+      "dst_mean_packet_bytes",
+      "label"
+    ],
+    "rows_before": 999988,
+    "rows_after": 515314,
+    "exact_duplicates_removed": 484674
+  },
+  "row_counts": {
+    "train": 412251,
+    "test": 103063,
+    "attack_train": 154167,
+    "attack_test": 38542
+  },
+  "label_distribution": {
+    "all": {
+      "0": 425636,
+      "1": 574352
+    },
+    "train": {
+      "0": 258084,
+      "1": 154167
+    },
+    "test": {
+      "0": 64521,
+      "1": 38542
+    },
+    "raw_vocabulary": {
+      "Benign": 425636,
+      "Bot": 162906,
+      "Brute Force -Web": 362,
+      "Brute Force -XSS": 151,
+      "DDOS attack-HOIC": 196055,
+      "DDOS attack-LOIC-UDP": 1730,
+      "DoS attacks-Hulk": 67350,
+      "DoS attacks-SlowHTTPTest": 91434,
+      "Infilteration": 54311,
+      "SQL Injection": 53
+    }
+  },
+  "note": "CIC-IDS2017 test.parquet remains the primary cross-dataset target; CSE-2018 is a second target, not a replacement.",
+  "generated_at_utc": "2026-11-28T12:59:32.755487Z"
+}

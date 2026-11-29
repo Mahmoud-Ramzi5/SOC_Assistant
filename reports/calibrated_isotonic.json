@@ -1,0 +1,144 @@
+{
+  "n_samples": 14898,
+  "class_balance": {
+    "neg": 12428,
+    "pos": 2470
+  },
+  "threshold": 0.5,
+  "auc_roc": 0.9975266115823093,
+  "brier": 0.006858757291027767,
+  "ece": 0.0016488156669838185,
+  "mcc": 0.9638238788279948,
+  "balanced_accuracy": 0.9766905798451713,
+  "confusion_matrix": {
+    "tn": 12387,
+    "fp": 41,
+    "fn": 107,
+    "tp": 2363
+  },
+  "confusion_matrix_normalized": [
+    [
+      0.9967009977470228,
+      0.0032990022529771484
+    ],
+    [
+      0.04331983805668016,
+      0.9566801619433198
+    ]
+  ],
+  "classification_report": {
+    "0": {
+      "precision": 0.9914358892268289,
+      "recall": 0.9967009977470228,
+      "f1-score": 0.994061471791991,
+      "support": 12428.0
+    },
+    "1": {
+      "precision": 0.9829450915141431,
+      "recall": 0.9566801619433198,
+      "f1-score": 0.9696347968814115,
+      "support": 2470.0
+    },
+    "accuracy": 0.9900657806416969,
+    "macro avg": {
+      "precision": 0.987190490370486,
+      "recall": 0.9766905798451713,
+      "f1-score": 0.9818481343367013,
+      "support": 14898.0
+    },
+    "weighted avg": {
+      "precision": 0.9900281653477624,
+      "recall": 0.9900657806416969,
+      "f1-score": 0.9900116740319473,
+      "support": 14898.0
+    }
+  },
+  "threshold_sweep": {
+    "f1_optimal": {
+      "threshold": 0.43661971830985913,
+      "precision": 0.9821798590965602,
+      "recall": 0.9595141700404858,
+      "f1": 0.970714724554577,
+      "production": {
+        "tpr": 0.9595141700404858,
+        "fpr": 0.00345992919214677,
+        "production_precision": 0.2172821036580978,
+        "production_f1": 0.3543268482672821
+      }
+    },
+    "precision_floor_optimal": {
+      "threshold": 0.022508038585209004,
+      "precision": 0.8755793226381462,
+      "recall": 0.994331983805668,
+      "f1": 0.9311848341232228,
+      "production": {
+        "tpr": 0.994331983805668,
+        "fpr": 0.028081750885098147,
+        "production_precision": 0.03423065083775681,
+        "production_f1": 0.06618290380782783
+      }
+    },
+    "recall_floor_optimal": {
+      "threshold": 0.9973816029143898,
+      "precision": 0.998641304347826,
+      "recall": 0.8927125506072875,
+      "f1": 0.9427105600684054,
+      "production": {
+        "tpr": 0.8927125506072875,
+        "fpr": 0.0002413904087544415,
+        "production_precision": 0.7873205822044327,
+        "production_f1": 0.8367108378500074
+      }
+    },
+    "production_precision_floor_optimal": {
+      "threshold": 0.9973816029143898,
+      "test_precision": 0.998641304347826,
+      "test_recall": 0.8927125506072875,
+      "test_f1": 0.9427105600684054,
+      "production_precision": 0.7873205822044327,
+      "production_recall": 0.8927125506072875,
+      "production_f1": 0.8367108378500074
+    },
+    "production_f1_optimal": {
+      "threshold": 0.9973816029143898,
+      "test_precision": 0.998641304347826,
+      "test_recall": 0.8927125506072875,
+      "test_f1": 0.9427105600684054,
+      "production_precision": 0.7873205822044327,
+      "production_recall": 0.8927125506072875,
+      "production_f1": 0.8367108378500074
+    }
+  },
+  "projection": {
+    "daily_flows": 10000000,
+    "base_rate": 0.001,
+    "true_positives_per_day": 9566.801619433198,
+    "false_positives_per_day": 32957.03250724171,
+    "total_alerts_per_day": 42523.834126674905
+  },
+  "provenance": {
+    "model_path": "/home/ubuntu/SOC_Assistant_KE/models/soc_model_balanced_subsample.joblib",
+    "model_sha256": "31c541f18f0d11e87ef6ab0dd665e6273eadf661fa79dfaaf63215c6554eacb9",
+    "data_path": "/home/ubuntu/SOC_Assistant_KE/data/processed/test.parquet",
+    "data_sha256": "21bafe81acce3b2caa35e6c46d34c7f7d6b5ccbbbaa57697381b17a934df31eb",
+    "sklearn": "1.6.1",
+    "python": "3.12.3",
+    "generated_at_utc": "2026-11-19T18:11:55Z",
+    "model_classes": [
+      "0",
+      "1"
+    ],
+    "positive_class": "1",
+    "features_used": [
+      "flow_duration_seconds",
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes",
+      "src_mean_packet_bytes",
+      "dst_mean_packet_bytes"
+    ],
+    "calibrator_path": "/home/ubuntu/SOC_Assistant_KE/models/calibrator_isotonic.joblib",
+    "calibrator_sha256": "e87ee18fe9415a217c859d7fad6c5bd277534d39a46c348273582bcdbdc471ab"
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "experiment": "v3 UNSW fine-tuning",
+  "base_model": "soc_model_xgb_v7.joblib",
+  "sample_path": "data/processed/v3_finetune/train.parquet",
+  "sampling_manifest": {
+    "source_parquet": "data/raw/unsw_nb15_temporal_train.parquet",
+    "source_parquet_sha256": "0ad60b61d226e6ae3f8d235b12ee0001cf89db7f0b9ee006c6e8f04d409bb17e",
+    "random_state": 42,
+    "sampling_rule": "min(max(0.05, 150.0 / n_family_rows), 0.5); ceil(fraction * n) for attacks; Normal count equals total attack sample",
+    "per_family": {
+      "Analysis": {
+        "n_train_rows": 2000,
+        "fraction_applied": 0.075,
+        "n_sampled": 150
+      },
+      "Backdoor": {
+        "n_train_rows": 1746,
+        "fraction_applied": 0.0859106529209622,
+        "n_sampled": 150
+      },
+      "DoS": {
+        "n_train_rows": 12264,
+        "fraction_applied": 0.05,
+        "n_sampled": 614
+      },
+      "Exploits": {
+        "n_train_rows": 33393,
+        "fraction_applied": 0.05,
+        "n_sampled": 1670
+      },
+      "Fuzzers": {
+        "n_train_rows": 18184,
+        "fraction_applied": 0.05,
+        "n_sampled": 910
+      },
+      "Generic": {
+        "n_train_rows": 40000,
+        "fraction_applied": 0.05,
+        "n_sampled": 2000
+      },
+      "Reconnaissance": {
+        "n_train_rows": 10491,
+        "fraction_applied": 0.05,
+        "n_sampled": 525
+      },
+      "Shellcode": {
+        "n_train_rows": 1133,
+        "fraction_applied": 0.1323918799646955,
+        "n_sampled": 150
+      },
+      "Worms": {
+        "n_train_rows": 130,
+        "fraction_applied": 0.5,
+        "n_sampled": 65
+      }
+    },
+    "normal": {
+      "n_train_rows": 56000,
+      "fraction_applied": null,
+      "n_sampled": 6234
+    },
+    "n_attack_sample": 6234,
+    "n_normal_sample": 6234,
+    "total_sampled_rows": 12468,
+    "feature_nan_counts_after_harmonization": {
+      "flow_duration_seconds": 0,
+      "src_packets": 0,
+      "dst_packets": 0,
+      "src_bytes": 0,
+      "dst_bytes": 0,
+      "src_mean_packet_bytes": 0,
+      "dst_mean_packet_bytes": 0
+    },
+    "columns": [
+      "flow_duration_seconds",
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes",
+      "src_mean_packet_bytes",
+      "dst_mean_packet_bytes",
+      "label",
+      "raw_label"
+    ],
+    "generated_at_utc": "2026-11-25T09:49:43.248760Z"
+  },
+  "sample_counts": {
+    "total": 12468,
+    "n_pos": 6234,
+    "n_neg": 6234,
+    "n_attack_sample": 6234,
+    "n_normal_sample": 6234
+  },
+  "original_n_rounds": 100,
+  "warm_n_rounds": 130,
+  "scale_pos_weight": 1.0,
+  "warm_start": {
+    "model": "soc_model_xgb_v7_finetuned_warm.joblib",
+    "n_estimators_additional": 30,
+    "learning_rate": 0.01,
+    "max_depth": 6,
+    "random_state": 42,
+    "eval_metric": "logloss",
+    "tree_method": "hist",
+    "preprocessor_reused": true,
+    "preprocessor_identity_verified": true
+  },
+  "fresh_on_unsw": {
+    "model": "soc_model_xgb_v7_finetuned_fresh.joblib",
+    "n_estimators": 100,
+    "learning_rate": 0.1,
+    "max_depth": 6,
+    "random_state": 42,
+    "eval_metric": "logloss",
+    "tree_method": "hist",
+    "preprocessor_reused": false,
+    "preprocessor_fit_on": "UNSW fine-tune sample"
+  },
+  "model_sha256": {
+    "warm": "baa831a0fc821fcb97ad2151546cb58206d36eee45e40f4f4fc39bf9088aa403",
+    "fresh": "c2d4d9f430c43281494f37c8da16076ffb3d6b1af69a625531ddd09620033675"
+  },
+  "library_versions": {
+    "python": "3.12.3",
+    "scikit-learn": "1.6.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "joblib": "1.6.0",
+    "xgboost": "3.4.1"
+  },
+  "generated_at_utc": "2026-11-25T09:51:51.870473Z"
+}

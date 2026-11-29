@@ -1,0 +1,362 @@
+{
+  "experiment": "v4 Path 3.1 behavioral feature expansion",
+  "features": {
+    "base": [
+      "flow_duration_seconds",
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes",
+      "src_mean_packet_bytes",
+      "dst_mean_packet_bytes"
+    ],
+    "iat": [
+      "flow_iat_mean",
+      "flow_iat_std",
+      "fwd_iat_mean",
+      "bwd_iat_mean"
+    ],
+    "flags": [
+      "syn_flag_count",
+      "fin_flag_count",
+      "rst_flag_count",
+      "psh_flag_count",
+      "ack_flag_count",
+      "urg_flag_count"
+    ],
+    "port_negative_control": "dst_port is extracted for audit but not included in any variant; v7_no_port equals v7"
+  },
+  "sources": {
+    "CIC-IDS2017": {
+      "dataset_id": "bvsam/cic-ids-2017",
+      "files": 8,
+      "full_rows": 2830743,
+      "sample_rows": 100000,
+      "sample_seed": 42
+    },
+    "UNSW-NB15": {
+      "config": "temporal",
+      "train_rows": 175341,
+      "test_rows": 82332,
+      "rows": 257673
+    },
+    "CSE-CIC-IDS2018": {
+      "files": [
+        "Friday-02-03-2018_TrafficForML_CICFlowMeter_sample200000.csv",
+        "Friday-16-02-2018_TrafficForML_CICFlowMeter_sample200000.csv",
+        "Friday-23-02-2018_TrafficForML_CICFlowMeter_sample200000.csv",
+        "Thursday-01-03-2018_TrafficForML_CICFlowMeter_sample200000.csv",
+        "Wednesday-21-02-2018_TrafficForML_CICFlowMeter_sample200000.csv"
+      ],
+      "rows": 1000000
+    }
+  },
+  "source_aliases": {
+    "CIC-IDS2017": {
+      "flow_duration_seconds": [
+        "Flow Duration"
+      ],
+      "src_packets": [
+        "Total Fwd Packets"
+      ],
+      "dst_packets": [
+        "Total Backward Packets"
+      ],
+      "src_bytes": [
+        "Total Length of Fwd Packets"
+      ],
+      "dst_bytes": [
+        "Total Length of Bwd Packets"
+      ],
+      "src_mean_packet_bytes": [
+        "Fwd Packet Length Mean"
+      ],
+      "dst_mean_packet_bytes": [
+        "Bwd Packet Length Mean"
+      ],
+      "flow_iat_mean": [
+        "Flow IAT Mean"
+      ],
+      "flow_iat_std": [
+        "Flow IAT Std"
+      ],
+      "fwd_iat_mean": [
+        "Fwd IAT Mean"
+      ],
+      "bwd_iat_mean": [
+        "Bwd IAT Mean"
+      ],
+      "syn_flag_count": [
+        "SYN Flag Count"
+      ],
+      "fin_flag_count": [
+        "FIN Flag Count"
+      ],
+      "rst_flag_count": [
+        "RST Flag Count"
+      ],
+      "psh_flag_count": [
+        "PSH Flag Count"
+      ],
+      "ack_flag_count": [
+        "ACK Flag Count"
+      ],
+      "urg_flag_count": [
+        "URG Flag Count"
+      ],
+      "dst_port": [
+        "Destination Port"
+      ],
+      "raw_label": [
+        "Label"
+      ]
+    },
+    "UNSW-NB15": {
+      "flow_duration_seconds": [
+        "dur"
+      ],
+      "src_packets": [
+        "Spkts"
+      ],
+      "dst_packets": [
+        "Dpkts"
+      ],
+      "src_bytes": [
+        "sbytes"
+      ],
+      "dst_bytes": [
+        "dbytes"
+      ],
+      "src_mean_packet_bytes": [
+        "smean",
+        "smeansz"
+      ],
+      "dst_mean_packet_bytes": [
+        "dmean",
+        "dmeansz"
+      ],
+      "flow_iat_mean": [
+        "Sintpkt"
+      ],
+      "flow_iat_std": [
+        "Sjit"
+      ],
+      "fwd_iat_mean": [
+        "Dintpkt"
+      ],
+      "bwd_iat_mean": [
+        "djit"
+      ],
+      "syn_flag_count": [
+        "synack"
+      ],
+      "fin_flag_count": [
+        "tcprtt"
+      ],
+      "rst_flag_count": [
+        "ackdat"
+      ],
+      "psh_flag_count": [],
+      "ack_flag_count": [],
+      "urg_flag_count": [],
+      "dst_port": [],
+      "raw_label": [
+        "attack_cat"
+      ]
+    },
+    "CSE-CIC-IDS2018": {
+      "flow_duration_seconds": [
+        "Flow Duration"
+      ],
+      "src_packets": [
+        "Tot Fwd Pkts"
+      ],
+      "dst_packets": [
+        "Tot Bwd Pkts"
+      ],
+      "src_bytes": [
+        "TotLen Fwd Pkts"
+      ],
+      "dst_bytes": [
+        "TotLen Bwd Pkts"
+      ],
+      "src_mean_packet_bytes": [
+        "Fwd Pkt Len Mean"
+      ],
+      "dst_mean_packet_bytes": [
+        "Bwd Pkt Len Mean"
+      ],
+      "flow_iat_mean": [
+        "Flow IAT Mean"
+      ],
+      "flow_iat_std": [
+        "Flow IAT Std"
+      ],
+      "fwd_iat_mean": [
+        "Fwd IAT Mean"
+      ],
+      "bwd_iat_mean": [
+        "Bwd IAT Mean"
+      ],
+      "syn_flag_count": [
+        "SYN Flag Cnt"
+      ],
+      "fin_flag_count": [
+        "FIN Flag Cnt"
+      ],
+      "rst_flag_count": [
+        "RST Flag Cnt"
+      ],
+      "psh_flag_count": [
+        "PSH Flag Cnt"
+      ],
+      "ack_flag_count": [
+        "ACK Flag Cnt"
+      ],
+      "urg_flag_count": [
+        "URG Flag Cnt"
+      ],
+      "dst_port": [
+        "Dst Port"
+      ],
+      "raw_label": [
+        "Label"
+      ]
+    }
+  },
+  "unsw_substitution": "UNSW has no direct TCP flag counts: synack, tcprtt, and ackdat are used as proxies for SYN, FIN, and RST features; PSH, ACK, and URG proxy columns are absent and set to constant zero.",
+  "joins": {
+    "CIC_train": {
+      "source": "CIC train",
+      "target_rows": 59589,
+      "source_rows_after_aggregation": 74487,
+      "source_duplicates_aggregated": 25513,
+      "missing_after_join": {
+        "flow_iat_mean": 0,
+        "flow_iat_std": 0,
+        "fwd_iat_mean": 0,
+        "bwd_iat_mean": 0,
+        "syn_flag_count": 0,
+        "fin_flag_count": 0,
+        "rst_flag_count": 0,
+        "psh_flag_count": 0,
+        "ack_flag_count": 0,
+        "urg_flag_count": 0,
+        "dst_port": 0,
+        "raw_label": 0
+      }
+    },
+    "CIC_test": {
+      "source": "CIC test",
+      "target_rows": 14898,
+      "source_rows_after_aggregation": 74487,
+      "source_duplicates_aggregated": 25513,
+      "missing_after_join": {
+        "flow_iat_mean": 0,
+        "flow_iat_std": 0,
+        "fwd_iat_mean": 0,
+        "bwd_iat_mean": 0,
+        "syn_flag_count": 0,
+        "fin_flag_count": 0,
+        "rst_flag_count": 0,
+        "psh_flag_count": 0,
+        "ack_flag_count": 0,
+        "urg_flag_count": 0,
+        "dst_port": 0,
+        "raw_label": 0
+      }
+    },
+    "UNSW_test": {
+      "source": "UNSW test",
+      "target_rows": 123727,
+      "source_rows_after_aggregation": 123729,
+      "source_duplicates_aggregated": 133944,
+      "missing_after_join": {
+        "flow_iat_mean": 0,
+        "flow_iat_std": 0,
+        "fwd_iat_mean": 0,
+        "bwd_iat_mean": 0,
+        "syn_flag_count": 0,
+        "fin_flag_count": 0,
+        "rst_flag_count": 0,
+        "psh_flag_count": 0,
+        "ack_flag_count": 0,
+        "urg_flag_count": 0,
+        "dst_port": 123727,
+        "raw_label": 0
+      }
+    },
+    "CSE_test": {
+      "source": "CSE test",
+      "target_rows": 103063,
+      "source_rows_after_aggregation": 515314,
+      "source_duplicates_aggregated": 484674,
+      "missing_after_join": {
+        "flow_iat_mean": 0,
+        "flow_iat_std": 0,
+        "fwd_iat_mean": 0,
+        "bwd_iat_mean": 0,
+        "syn_flag_count": 0,
+        "fin_flag_count": 0,
+        "rst_flag_count": 0,
+        "psh_flag_count": 0,
+        "ack_flag_count": 0,
+        "urg_flag_count": 0,
+        "dst_port": 0,
+        "raw_label": 0
+      }
+    }
+  },
+  "nan_rates": {
+    "CIC-2017 train": {
+      "flow_iat_mean": 0.0,
+      "flow_iat_std": 0.0,
+      "fwd_iat_mean": 0.0,
+      "bwd_iat_mean": 0.0,
+      "syn_flag_count": 0.0,
+      "fin_flag_count": 0.0,
+      "rst_flag_count": 0.0,
+      "psh_flag_count": 0.0,
+      "ack_flag_count": 0.0,
+      "urg_flag_count": 0.0
+    },
+    "CIC-2017 test": {
+      "flow_iat_mean": 0.0,
+      "flow_iat_std": 0.0,
+      "fwd_iat_mean": 0.0,
+      "bwd_iat_mean": 0.0,
+      "syn_flag_count": 0.0,
+      "fin_flag_count": 0.0,
+      "rst_flag_count": 0.0,
+      "psh_flag_count": 0.0,
+      "ack_flag_count": 0.0,
+      "urg_flag_count": 0.0
+    },
+    "UNSW-NB15 test": {
+      "flow_iat_mean": 0.0,
+      "flow_iat_std": 0.0,
+      "fwd_iat_mean": 0.0,
+      "bwd_iat_mean": 0.0,
+      "syn_flag_count": 0.0,
+      "fin_flag_count": 0.0,
+      "rst_flag_count": 0.0,
+      "psh_flag_count": 0.0,
+      "ack_flag_count": 0.0,
+      "urg_flag_count": 0.0
+    },
+    "CSE-2018 test": {
+      "flow_iat_mean": 0.0,
+      "flow_iat_std": 0.0,
+      "fwd_iat_mean": 0.0,
+      "bwd_iat_mean": 0.0,
+      "syn_flag_count": 0.0,
+      "fin_flag_count": 0.0,
+      "rst_flag_count": 0.0,
+      "psh_flag_count": 0.0,
+      "ack_flag_count": 0.0,
+      "urg_flag_count": 0.0
+    }
+  },
+  "aggregation": "Remaining duplicate source keys are aggregated by median for numeric expansion columns; target row sets are inherited from v1/v4 seven-feature-plus-label datasets.",
+  "generated_at_utc": "2026-11-28T13:15:25.046328+00:00"
+}

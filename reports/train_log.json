@@ -1,0 +1,68 @@
+{
+  "model": "soc_model_baseline.joblib",
+  "dataset_scope": "CIC-IDS2017 train.parquet only",
+  "params": {
+    "preprocessing": [
+      "ColumnTransformer",
+      "FunctionTransformer(nan_to_num)",
+      "SimpleImputer(median)",
+      "FunctionTransformer(clip a_min=0)",
+      "FunctionTransformer(log1p)",
+      "StandardScaler"
+    ],
+    "remainder": "drop",
+    "classifier": "RandomForestClassifier",
+    "n_estimators": 100,
+    "max_features": "sqrt",
+    "random_state": 42,
+    "features": [
+      "flow_duration_seconds",
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes",
+      "src_mean_packet_bytes",
+      "dst_mean_packet_bytes"
+    ],
+    "tuning": false
+  },
+  "row_counts": {
+    "train": 59589,
+    "test": 14898,
+    "test_cross": 123727,
+    "train_attack": 9880,
+    "test_attack": 2470,
+    "test_cross_attack": 55711,
+    "train_attack_rate": 0.16580241319706657,
+    "test_attack_rate": 0.16579406631762653,
+    "test_cross_attack_rate": 0.45027358620187996
+  },
+  "assertions": {
+    "train_columns_exact_and_ordered": true,
+    "train_rows_exact": true,
+    "train_attack_rate_rounds_to_16_58_percent": true,
+    "test_cross_rows_exact": true,
+    "test_cross_attack_rate_rounds_to_45_03_percent": true,
+    "test_imbalance_within_15_to_18_percent": true
+  },
+  "sha256": {
+    "train": "02baa7f9149fefcc87649792fb9112494f5679ba07b39ffa39be3f0febe18156",
+    "test": "21bafe81acce3b2caa35e6c46d34c7f7d6b5ccbbbaa57697381b17a934df31eb",
+    "test_cross": "19ba5e0126492e7c4960ceb7d076e173a3fca3adec529db455cbed006dce2a3f"
+  },
+  "model_sha256": "03d5d7408e22cbe3631edee7fab5fd81dd5301d2105d3a3896add787de8da4f1",
+  "library_versions": {
+    "python": "3.12.3",
+    "scikit-learn": "1.6.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "joblib": "1.6.0"
+  },
+  "generated_at_utc": "2026-11-18T18:49:45.706404Z",
+  "legacy_artifact": {
+    "status": "skipped",
+    "model_path": "/home/ubuntu/SOC_Assistant_KE/models/soc_model.joblib",
+    "sklearn": "1.6.1",
+    "error_verbatim": "Traceback (most recent call last):\n  File \"/tmp/run_harness_parquet.py\", line 6, in <module>\n    sys.exit(cli.main(sys.argv[1:]))\n             ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/SOC_Assistant_KE/src/evalkit/cli.py\", line 99, in main\n    pos_idx, classes = resolve_positive(pipe.classes_, args.positive_label)\n                                        ^^^^^^^^^^^^^\nAttributeError: 'dict' object has no attribute 'classes_'\n"
+  }
+}

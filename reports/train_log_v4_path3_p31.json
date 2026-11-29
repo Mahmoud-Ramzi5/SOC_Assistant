@@ -1,0 +1,154 @@
+{
+  "experiment": "v4 Path 3.1 behavioral feature expansion",
+  "variants": {
+    "v7": {
+      "features": [
+        "flow_duration_seconds",
+        "src_packets",
+        "dst_packets",
+        "src_bytes",
+        "dst_bytes",
+        "src_mean_packet_bytes",
+        "dst_mean_packet_bytes"
+      ],
+      "n_features": 7,
+      "train_rows": 59589,
+      "attack_rows": 9880,
+      "params": {
+        "n_estimators": 100,
+        "learning_rate": 0.1,
+        "max_depth": 6,
+        "scale_pos_weight": 1.0,
+        "random_state": 42,
+        "tree_method": "hist"
+      },
+      "model_path": "models/soc_model_xgb_v7_p31.joblib",
+      "model_sha256": "7e9b5458206fc273982210ce8e5a3d274bb4d29bf4317ec7f0c4d83cbe9dc4a9"
+    },
+    "v7_iat": {
+      "features": [
+        "flow_duration_seconds",
+        "src_packets",
+        "dst_packets",
+        "src_bytes",
+        "dst_bytes",
+        "src_mean_packet_bytes",
+        "dst_mean_packet_bytes",
+        "flow_iat_mean",
+        "flow_iat_std",
+        "fwd_iat_mean",
+        "bwd_iat_mean"
+      ],
+      "n_features": 11,
+      "train_rows": 59589,
+      "attack_rows": 9880,
+      "params": {
+        "n_estimators": 100,
+        "learning_rate": 0.1,
+        "max_depth": 6,
+        "scale_pos_weight": 1.0,
+        "random_state": 42,
+        "tree_method": "hist"
+      },
+      "model_path": "models/soc_model_xgb_v7_iat_p31.joblib",
+      "model_sha256": "0fa7d3d8677e0137dd15a618491039d642f79c03fc699db43cc294fdc234491f"
+    },
+    "v7_flags": {
+      "features": [
+        "flow_duration_seconds",
+        "src_packets",
+        "dst_packets",
+        "src_bytes",
+        "dst_bytes",
+        "src_mean_packet_bytes",
+        "dst_mean_packet_bytes",
+        "syn_flag_count",
+        "fin_flag_count",
+        "rst_flag_count",
+        "psh_flag_count",
+        "ack_flag_count",
+        "urg_flag_count"
+      ],
+      "n_features": 13,
+      "train_rows": 59589,
+      "attack_rows": 9880,
+      "params": {
+        "n_estimators": 100,
+        "learning_rate": 0.1,
+        "max_depth": 6,
+        "scale_pos_weight": 1.0,
+        "random_state": 42,
+        "tree_method": "hist"
+      },
+      "model_path": "models/soc_model_xgb_v7_flags_p31.joblib",
+      "model_sha256": "4d70e4beec4d3f85d2b95c4118821bc870d63a7ee9325f287c581a796705bcda"
+    },
+    "v7_iat_flags": {
+      "features": [
+        "flow_duration_seconds",
+        "src_packets",
+        "dst_packets",
+        "src_bytes",
+        "dst_bytes",
+        "src_mean_packet_bytes",
+        "dst_mean_packet_bytes",
+        "flow_iat_mean",
+        "flow_iat_std",
+        "fwd_iat_mean",
+        "bwd_iat_mean",
+        "syn_flag_count",
+        "fin_flag_count",
+        "rst_flag_count",
+        "psh_flag_count",
+        "ack_flag_count",
+        "urg_flag_count"
+      ],
+      "n_features": 17,
+      "train_rows": 59589,
+      "attack_rows": 9880,
+      "params": {
+        "n_estimators": 100,
+        "learning_rate": 0.1,
+        "max_depth": 6,
+        "scale_pos_weight": 1.0,
+        "random_state": 42,
+        "tree_method": "hist"
+      },
+      "model_path": "models/soc_model_xgb_v7_iat_flags_p31.joblib",
+      "model_sha256": "d1348d1a8f01bbb76e076783807cb04ea0796235f3ad07e426b8c21f62dc3545"
+    },
+    "v7_no_port": {
+      "features": [
+        "flow_duration_seconds",
+        "src_packets",
+        "dst_packets",
+        "src_bytes",
+        "dst_bytes",
+        "src_mean_packet_bytes",
+        "dst_mean_packet_bytes"
+      ],
+      "n_features": 7,
+      "train_rows": 59589,
+      "attack_rows": 9880,
+      "params": {
+        "n_estimators": 100,
+        "learning_rate": 0.1,
+        "max_depth": 6,
+        "scale_pos_weight": 1.0,
+        "random_state": 42,
+        "tree_method": "hist"
+      },
+      "model_path": "models/soc_model_xgb_v7_no_port_p31.joblib",
+      "model_sha256": "7e9b5458206fc273982210ce8e5a3d274bb4d29bf4317ec7f0c4d83cbe9dc4a9"
+    }
+  },
+  "library_versions": {
+    "python": "3.12.3",
+    "scikit-learn": "1.6.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "joblib": "1.6.0",
+    "xgboost": "3.4.1"
+  },
+  "generated_at_utc": "2026-11-28T13:13:39.165269Z"
+}

@@ -1,0 +1,47 @@
+{
+  "methodology": {
+    "sample_seed": 42,
+    "dedup_key_7": [
+      "flow_duration_seconds",
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes",
+      "src_mean_packet_bytes",
+      "dst_mean_packet_bytes",
+      "label"
+    ],
+    "dedup_key_10": [
+      "flow_duration_seconds",
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes",
+      "src_mean_packet_bytes",
+      "dst_mean_packet_bytes",
+      "flow_bytes_per_second",
+      "flow_packets_per_second",
+      "packet_length_mean",
+      "label"
+    ],
+    "split": "train_test_split(stratify=label, test_size=0.20, random_state=42)"
+  },
+  "raw_and_dedup_rows": {
+    "cic_source_files": 8,
+    "cic_sample_rows": 100000,
+    "unsw_source_rows": 257673,
+    "combined_rows": 357673,
+    "unsw_dur_median_seconds": 0.004285,
+    "cic_flow_bytes_inf": 61,
+    "cic_flow_bytes_nan": 49,
+    "rows_after_7_feature_dedup": 198214,
+    "rows_after_10_feature_dedup": 199676,
+    "additional_rows_retained_by_10_feature_dedup": 1462,
+    "cic_rows_after_7_feature_dedup": 74487,
+    "cic_rows_after_10_feature_dedup": 75873
+  },
+  "leakage_metric_unique_7_feature_label_tuples_in_both_halves": {
+    "seven_feature_dedup_path": 0,
+    "ten_feature_dedup_path": 442
+  }
+}

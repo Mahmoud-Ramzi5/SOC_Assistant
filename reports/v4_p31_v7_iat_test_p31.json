@@ -1,0 +1,146 @@
+{
+  "n_samples": 14898,
+  "class_balance": {
+    "neg": 12428,
+    "pos": 2470
+  },
+  "threshold": 0.5,
+  "auc_roc": 0.9993107668592143,
+  "brier": 0.005853652656031461,
+  "ece": 0.004259775246610103,
+  "mcc": 0.9733980077771438,
+  "balanced_accuracy": 0.9821523554621991,
+  "confusion_matrix": {
+    "tn": 12402,
+    "fp": 26,
+    "fn": 83,
+    "tp": 2387
+  },
+  "confusion_matrix_normalized": [
+    [
+      0.997907949790795,
+      0.0020920502092050207
+    ],
+    [
+      0.03360323886639676,
+      0.9663967611336033
+    ]
+  ],
+  "classification_report": {
+    "0": {
+      "precision": 0.9933520224269123,
+      "recall": 0.997907949790795,
+      "f1-score": 0.9956247742142657,
+      "support": 12428.0
+    },
+    "1": {
+      "precision": 0.9892250310816411,
+      "recall": 0.9663967611336033,
+      "f1-score": 0.9776776571779644,
+      "support": 2470.0
+    },
+    "accuracy": 0.9926835816888173,
+    "macro avg": {
+      "precision": 0.9912885267542767,
+      "recall": 0.9821523554621991,
+      "f1-score": 0.986651215696115,
+      "support": 14898.0
+    },
+    "weighted avg": {
+      "precision": 0.9926677917501221,
+      "recall": 0.9926835816888173,
+      "f1-score": 0.9926492487021388,
+      "support": 14898.0
+    }
+  },
+  "threshold_sweep": {
+    "f1_optimal": {
+      "threshold": 0.4605709910392761,
+      "precision": 0.9892339544513458,
+      "recall": 0.9672064777327936,
+      "f1": 0.9780962128966223,
+      "production": {
+        "tpr": 0.9672064777327936,
+        "fpr": 0.002092050209205019,
+        "production_precision": 0.31637369676229676,
+        "production_f1": 0.4767893661385535
+      }
+    },
+    "precision_floor_optimal": {
+      "threshold": 0.059311725199222565,
+      "precision": 0.8502766251728907,
+      "recall": 0.9955465587044534,
+      "f1": 0.9171950764640058,
+      "production": {
+        "tpr": 0.9955465587044534,
+        "fpr": 0.03484068233022208,
+        "production_precision": 0.027807484809235047,
+        "production_f1": 0.054103750277877345
+      }
+    },
+    "recall_floor_optimal": {
+      "threshold": 0.9524729251861572,
+      "precision": 1.0,
+      "recall": 0.8732793522267206,
+      "f1": 0.9323535768316403,
+      "production": {
+        "tpr": 0.8732793522267206,
+        "fpr": 0.0,
+        "production_precision": 1.0,
+        "production_f1": 0.9323535768316403
+      }
+    },
+    "production_precision_floor_optimal": {
+      "threshold": 0.999796450138092,
+      "test_precision": 1.0,
+      "test_recall": 0.0008097165991902834,
+      "test_f1": 0.0016181229773462782,
+      "production_precision": 1.0,
+      "production_recall": 0.0008097165991902834,
+      "production_f1": 0.0016181229773462782
+    },
+    "production_f1_optimal": {
+      "threshold": 0.9524729251861572,
+      "test_precision": 1.0,
+      "test_recall": 0.8732793522267206,
+      "test_f1": 0.9323535768316403,
+      "production_precision": 1.0,
+      "production_recall": 0.8732793522267206,
+      "production_f1": 0.9323535768316403
+    }
+  },
+  "projection": {
+    "daily_flows": 10000000,
+    "base_rate": 0.001,
+    "true_positives_per_day": 9663.967611336033,
+    "false_positives_per_day": 20899.581589958158,
+    "total_alerts_per_day": 30563.54920129419
+  },
+  "provenance": {
+    "model_path": "/home/ubuntu/SOC_Assistant_KE/models/soc_model_xgb_v7_iat_p31.joblib",
+    "model_sha256": "0fa7d3d8677e0137dd15a618491039d642f79c03fc699db43cc294fdc234491f",
+    "data_path": "/home/ubuntu/SOC_Assistant_KE/data/processed/v4_p31/v7_iat_test_p31.parquet",
+    "data_sha256": "6ea98126720da152567e72b126de50abc90106560ed0e8869b806f8a88d1e404",
+    "sklearn": "1.6.1",
+    "python": "3.12.3",
+    "generated_at_utc": "2026-11-28T13:15:45Z",
+    "model_classes": [
+      "0",
+      "1"
+    ],
+    "positive_class": "1",
+    "features_used": [
+      "flow_duration_seconds",
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes",
+      "src_mean_packet_bytes",
+      "dst_mean_packet_bytes",
+      "flow_iat_mean",
+      "flow_iat_std",
+      "fwd_iat_mean",
+      "bwd_iat_mean"
+    ]
+  }
+}

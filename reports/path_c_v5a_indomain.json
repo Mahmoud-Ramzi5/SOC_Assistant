@@ -1,0 +1,140 @@
+{
+  "n_samples": 14898,
+  "class_balance": {
+    "neg": 12428,
+    "pos": 2470
+  },
+  "threshold": 0.5,
+  "auc_roc": 0.9981681204385031,
+  "brier": 0.016172721224030122,
+  "ece": 0.024041280608700182,
+  "mcc": 0.9126990861714986,
+  "balanced_accuracy": 0.9780643877153457,
+  "confusion_matrix": {
+    "tn": 12079,
+    "fp": 349,
+    "fn": 39,
+    "tp": 2431
+  },
+  "confusion_matrix_normalized": [
+    [
+      0.9719182491149019,
+      0.028081750885098164
+    ],
+    [
+      0.015789473684210527,
+      0.9842105263157894
+    ]
+  ],
+  "classification_report": {
+    "0": {
+      "precision": 0.9967816471364912,
+      "recall": 0.9719182491149019,
+      "f1-score": 0.9841929438605068,
+      "support": 12428.0
+    },
+    "1": {
+      "precision": 0.8744604316546762,
+      "recall": 0.9842105263157894,
+      "f1-score": 0.9260952380952381,
+      "support": 2470.0
+    },
+    "accuracy": 0.9739562357363405,
+    "macro avg": {
+      "precision": 0.9356210393955837,
+      "recall": 0.9780643877153457,
+      "f1-score": 0.9551440909778725,
+      "support": 14898.0
+    },
+    "weighted avg": {
+      "precision": 0.9765015154248465,
+      "recall": 0.9739562357363405,
+      "f1-score": 0.9745606889779579,
+      "support": 14898.0
+    }
+  },
+  "threshold_sweep": {
+    "f1_optimal": {
+      "threshold": 0.8046188950538635,
+      "precision": 0.9846350832266325,
+      "recall": 0.9340080971659919,
+      "f1": 0.9586536463744028,
+      "production": {
+        "tpr": 0.9340080971659919,
+        "fpr": 0.002896684905053098,
+        "production_precision": 0.24400673905799278,
+        "production_f1": 0.3869293714054743
+      }
+    },
+    "precision_floor_optimal": {
+      "threshold": 0.4152084290981293,
+      "precision": 0.870390261367705,
+      "recall": 0.9842105263157894,
+      "f1": 0.9238077142314269,
+      "production": {
+        "tpr": 0.9842105263157894,
+        "fpr": 0.029127775989700656,
+        "production_precision": 0.03271665551539649,
+        "production_f1": 0.06332818577258975
+      }
+    },
+    "recall_floor_optimal": {
+      "threshold": 0.9853082299232483,
+      "precision": 0.9985781990521327,
+      "recall": 0.8530364372469635,
+      "f1": 0.9200873362445415,
+      "production": {
+        "tpr": 0.8530364372469635,
+        "fpr": 0.00024139040875440827,
+        "production_precision": 0.779608642106245,
+        "production_f1": 0.8146713415174295
+      }
+    },
+    "production_precision_floor_optimal": {
+      "threshold": 0.9999306201934814,
+      "test_precision": 1.0,
+      "test_recall": 0.0008097165991902834,
+      "test_f1": 0.0016181229773462782,
+      "production_precision": 1.0,
+      "production_recall": 0.0008097165991902834,
+      "production_f1": 0.0016181229773462782
+    },
+    "production_f1_optimal": {
+      "threshold": 0.9956092238426208,
+      "test_precision": 1.0,
+      "test_recall": 0.7595141700404858,
+      "test_f1": 0.8633225954901058,
+      "production_precision": 1.0,
+      "production_recall": 0.7595141700404858,
+      "production_f1": 0.8633225954901058
+    }
+  },
+  "projection": {
+    "daily_flows": 10000000,
+    "base_rate": 0.001,
+    "true_positives_per_day": 9842.105263157895,
+    "false_positives_per_day": 280536.69134213065,
+    "total_alerts_per_day": 290378.7966052886
+  },
+  "provenance": {
+    "model_path": "/home/ubuntu/SOC_Assistant_KE/models/soc_model_xgb_v5a.joblib",
+    "model_sha256": "187a17fb8fe264c26d94e726696ed4e9ca4e5af0361bad3339661aa005e6a5ad",
+    "data_path": "/home/ubuntu/SOC_Assistant_KE/data/processed/path_c/v5a/test.parquet",
+    "data_sha256": "358e279e7c6d7dd20b02632f018993d62f3166977f043683565dd5aa1ad421e9",
+    "sklearn": "1.6.1",
+    "python": "3.12.3",
+    "generated_at_utc": "2026-11-20T19:45:33Z",
+    "model_classes": [
+      "0",
+      "1"
+    ],
+    "positive_class": "1",
+    "features_used": [
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes",
+      "src_mean_packet_bytes"
+    ]
+  }
+}

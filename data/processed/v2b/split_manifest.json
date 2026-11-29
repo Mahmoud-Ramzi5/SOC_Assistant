@@ -1,0 +1,92 @@
+{
+  "methodology": "global 7-feature+label deduplication followed by median aggregation of new features across all matching source rows",
+  "dedup_key": [
+    "flow_duration_seconds",
+    "src_packets",
+    "dst_packets",
+    "src_bytes",
+    "dst_bytes",
+    "src_mean_packet_bytes",
+    "dst_mean_packet_bytes",
+    "label"
+  ],
+  "aggregation_features": [
+    "flow_bytes_per_second",
+    "flow_packets_per_second",
+    "packet_length_mean"
+  ],
+  "aggregation_method": "median across 7-feature-identical source rows",
+  "aggregation_count_7_tuples_with_multiple_source_matches": 14235,
+  "source_match_count_distribution": {
+    "max": 15266,
+    "rows_with_one_match": 183979,
+    "rows_with_multiple_matches": 14235
+  },
+  "source_meta": {
+    "cic_source_files": 8,
+    "cic_sample_rows": 100000,
+    "unsw_source_rows": 257673,
+    "combined_rows": 357673,
+    "unsw_dur_median_seconds": 0.004285,
+    "cic_flow_bytes_inf": 61,
+    "cic_flow_bytes_nan": 49
+  },
+  "unit_checks": {
+    "unsw_dur_unit": "seconds",
+    "unsw_dur_median_seconds": 0.004285,
+    "unsw_dur_conversion_applied": null,
+    "cic_flow_bytes_inf_before_nan": 61,
+    "cic_flow_bytes_nan_before_nan": 49,
+    "infinity_handling": "replace infinity with NaN before median aggregation; downstream imputer handles missing values"
+  },
+  "row_counts": {
+    "train": 59589,
+    "test": 14898,
+    "test_cross": 123727
+  },
+  "attack_counts": {
+    "train": 9880,
+    "test": 2470,
+    "test_cross": 55711
+  },
+  "nan_counts_after_aggregation": {
+    "train": {
+      "flow_bytes_per_second": 11,
+      "flow_packets_per_second": 11,
+      "packet_length_mean": 0
+    },
+    "test": {
+      "flow_bytes_per_second": 2,
+      "flow_packets_per_second": 2,
+      "packet_length_mean": 0
+    },
+    "test_cross": {
+      "flow_bytes_per_second": 0,
+      "flow_packets_per_second": 21,
+      "packet_length_mean": 0
+    }
+  },
+  "nan_rates_after_aggregation": {
+    "train": {
+      "flow_bytes_per_second": 0.0001845978284582725,
+      "flow_packets_per_second": 0.0001845978284582725,
+      "packet_length_mean": 0.0
+    },
+    "test": {
+      "flow_bytes_per_second": 0.00013424620754463686,
+      "flow_packets_per_second": 0.00013424620754463686,
+      "packet_length_mean": 0.0
+    },
+    "test_cross": {
+      "flow_bytes_per_second": 0.0,
+      "flow_packets_per_second": 0.00016972851519878442,
+      "packet_length_mean": 0.0
+    }
+  },
+  "sha256": {
+    "train": "a64c683101574670cec2b23eae13f4ea9af4218c44ca822f380c1f89fb3bf252",
+    "test": "2aa75724a114c9ecb61d5cea249044494c656a81c62cbc1534cc8d1afa2d0506",
+    "test_cross": "c3cd25571f12569f301b97d92b834be58103cfe9e657dcbbcedc5e6655e704d3"
+  },
+  "generated_at_utc": "2026-11-20T19:24:32.227461Z"
+}

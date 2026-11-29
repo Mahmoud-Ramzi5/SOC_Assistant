@@ -1,0 +1,131 @@
+{
+  "model": "models/soc_model_balanced_subsample.joblib",
+  "data": "data/processed/test.parquet",
+  "base_rate": 0.001,
+  "daily_flows": 10000000,
+  "production_precision_floor": 0.7,
+  "unique_sorted_probability_values_ge_0.98": [
+    0.98,
+    0.9865231171985417,
+    0.99,
+    1.0
+  ],
+  "thresholds": [
+    {
+      "threshold": 0.98,
+      "TP": 2279,
+      "FP": 6,
+      "FN": 191,
+      "TN": 12422,
+      "test_precision": 0.9973741794310722,
+      "test_recall": 0.9226720647773279,
+      "test_f1": 0.9585699263932702,
+      "production_precision": 0.6567200709914142,
+      "production_recall": 0.9226720647773279,
+      "production_f1": 0.7673043953551559
+    },
+    {
+      "threshold": 0.9865231171985417,
+      "TP": 2254,
+      "FP": 5,
+      "FN": 216,
+      "TN": 12423,
+      "test_precision": 0.9977866312527667,
+      "test_recall": 0.9125506072874494,
+      "test_f1": 0.9532670754916472,
+      "production_precision": 0.694236943896551,
+      "production_recall": 0.9125506072874494,
+      "production_f1": 0.7885626749937804
+    },
+    {
+      "threshold": 0.99,
+      "TP": 2253,
+      "FP": 5,
+      "FN": 217,
+      "TN": 12423,
+      "test_precision": 0.9977856510186005,
+      "test_recall": 0.9121457489878543,
+      "test_f1": 0.9530456852791879,
+      "production_precision": 0.694142739189369,
+      "production_recall": 0.9121457489878543,
+      "production_f1": 0.7883507270364136
+    },
+    {
+      "threshold": 1.0,
+      "TP": 2205,
+      "FP": 3,
+      "FN": 265,
+      "TN": 12425,
+      "test_precision": 0.998641304347826,
+      "test_recall": 0.8927125506072875,
+      "test_f1": 0.9427105600684053,
+      "production_precision": 0.7873205822044327,
+      "production_recall": 0.8927125506072875,
+      "production_f1": 0.8367108378500074,
+      "TP_per_day": 8927.125506072874,
+      "FP_per_day": 2411.4901834567104
+    }
+  ],
+  "qualifying_thresholds": [
+    {
+      "threshold": 1.0,
+      "TP": 2205,
+      "FP": 3,
+      "FN": 265,
+      "TN": 12425,
+      "test_precision": 0.998641304347826,
+      "test_recall": 0.8927125506072875,
+      "test_f1": 0.9427105600684053,
+      "production_precision": 0.7873205822044327,
+      "production_recall": 0.8927125506072875,
+      "production_f1": 0.8367108378500074,
+      "TP_per_day": 8927.125506072874,
+      "FP_per_day": 2411.4901834567104
+    }
+  ],
+  "production_f1_optimal": {
+    "threshold": 1.0,
+    "TP": 2205,
+    "FP": 3,
+    "FN": 265,
+    "TN": 12425,
+    "test_precision": 0.998641304347826,
+    "test_recall": 0.8927125506072875,
+    "test_f1": 0.9427105600684053,
+    "production_precision": 0.7873205822044327,
+    "production_recall": 0.8927125506072875,
+    "production_f1": 0.8367108378500074,
+    "TP_per_day": 8927.125506072874,
+    "FP_per_day": 2411.4901834567104
+  },
+  "production_recall_optimal": {
+    "threshold": 1.0,
+    "TP": 2205,
+    "FP": 3,
+    "FN": 265,
+    "TN": 12425,
+    "test_precision": 0.998641304347826,
+    "test_recall": 0.8927125506072875,
+    "test_f1": 0.9427105600684053,
+    "production_precision": 0.7873205822044327,
+    "production_recall": 0.8927125506072875,
+    "production_f1": 0.8367108378500074,
+    "TP_per_day": 8927.125506072874,
+    "FP_per_day": 2411.4901834567104
+  },
+  "production_precision_floor_optimal": {
+    "threshold": 1.0,
+    "TP": 2205,
+    "FP": 3,
+    "FN": 265,
+    "TN": 12425,
+    "test_precision": 0.998641304347826,
+    "test_recall": 0.8927125506072875,
+    "test_f1": 0.9427105600684053,
+    "production_precision": 0.7873205822044327,
+    "production_recall": 0.8927125506072875,
+    "production_f1": 0.8367108378500074,
+    "TP_per_day": 8927.125506072874,
+    "FP_per_day": 2411.4901834567104
+  }
+}

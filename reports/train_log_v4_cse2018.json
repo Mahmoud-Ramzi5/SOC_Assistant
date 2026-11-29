@@ -1,0 +1,74 @@
+{
+  "experiment": "v4 CSE-CIC-IDS2018 direct transfer",
+  "source_paths": {
+    "v4_train": "data/processed/v4_cse2018/train.parquet",
+    "v4_test": "data/processed/v4_cse2018/test.parquet",
+    "cic_train": "data/processed/train.parquet"
+  },
+  "source_sha256": {
+    "v4_train": "ccd6486e2d541d32b20e7cbd66e6e7f264c2b27046e7b863ac3f10728773b2bb",
+    "v4_test": "2b441654913c580863d5840ee7d24f35744ab44e433c0a5165860e3d06b5a4f5",
+    "cic_train": "02baa7f9149fefcc87649792fb9112494f5679ba07b39ffa39be3f0febe18156",
+    "split_manifest": "b430cc51ff40d87cb6433a37392457378b396b3ab21fa619f7f08325a434d95a"
+  },
+  "row_counts": {
+    "v4_train": 412251,
+    "v4_test": 103063,
+    "cic_train": 59589,
+    "cse_finetune_sample": 41225
+  },
+  "class_counts": {
+    "v4_train_attack": 154167,
+    "v4_train_benign": 258084,
+    "cse_finetune_attack": 15417,
+    "cse_finetune_benign": 25808
+  },
+  "models": {
+    "warm": {
+      "path": "models/soc_model_xgb_v7_finetuned_cse2018.joblib",
+      "sha256": "727e52a6766827ef553cbd442b883093507c6b617552e9a2c33404ac330a866a",
+      "base_model": "models/soc_model_xgb_v7.joblib",
+      "base_model_sha256": "c89f8a698c19b6854c23ba7bc333efab328a85ffb6fdab094be315e5fdb19261",
+      "additional_rounds": 30,
+      "learning_rate": 0.01,
+      "sample_fraction": 0.1,
+      "preprocessor_reused_by_identity": true,
+      "scale_pos_weight": 1.6739962379191802
+    },
+    "fresh_cse2018": {
+      "path": "models/soc_model_xgb_cse2018_indomain.joblib",
+      "sha256": "c10cb49436a0d0459839469cd6ea668b4161eab377d915b75ca8b33d63ef3ce1",
+      "n_estimators": 100,
+      "learning_rate": 0.1,
+      "max_depth": 6,
+      "scale_pos_weight": 1.6740547588005215
+    },
+    "lr_cic_ranking": {
+      "path": "models/soc_model_lr_cse2018_ranking.joblib",
+      "sha256": "1b188445e333b1ac810008ccc121a2860ab80cd97ec6053fec6f2218f1a93104",
+      "solver": "lbfgs",
+      "max_iter": 1000,
+      "class_weight": "balanced"
+    },
+    "rf_cic_ranking": {
+      "path": "models/soc_model_rf_cse2018_ranking.joblib",
+      "sha256": "ecbc86bf880a01b8673551818c21c27b87464b0919db4a74feef7f3c3a561c27",
+      "n_estimators": 100,
+      "max_features": "sqrt",
+      "class_weight": "balanced"
+    }
+  },
+  "evaluation_model_reuse": {
+    "v7_zero_shot": "models/soc_model_xgb_v7.joblib",
+    "v7_zero_shot_sha256": "c89f8a698c19b6854c23ba7bc333efab328a85ffb6fdab094be315e5fdb19261"
+  },
+  "library_versions": {
+    "python": "3.12.3",
+    "scikit-learn": "1.6.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "joblib": "1.6.0",
+    "xgboost": "3.4.1"
+  },
+  "generated_at_utc": "2026-11-28T13:00:12.792926Z"
+}

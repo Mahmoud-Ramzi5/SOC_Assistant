@@ -1,0 +1,124 @@
+{
+  "datasets": {
+    "CIC-IDS2017": "bvsam/cic-ids-2017",
+    "UNSW-NB15": "lacg030175/UNSW-NB15"
+  },
+  "unsw_config": "temporal",
+  "features": [
+    "flow_duration_seconds",
+    "src_packets",
+    "dst_packets",
+    "src_bytes",
+    "dst_bytes",
+    "src_mean_packet_bytes",
+    "dst_mean_packet_bytes"
+  ],
+  "label": "label",
+  "label_rule": "benign/normal -> 0; everything else -> 1",
+  "deduplication": {
+    "key": [
+      "flow_duration_seconds",
+      "src_packets",
+      "dst_packets",
+      "src_bytes",
+      "dst_bytes",
+      "src_mean_packet_bytes",
+      "dst_mean_packet_bytes",
+      "label"
+    ],
+    "scope": "combined harmonized CIC + UNSW data before splitting",
+    "rows_before": 357673,
+    "rows_after": 198214,
+    "exact_duplicates_removed": 159459
+  },
+  "split": {
+    "strategy": "stratified, not temporal",
+    "seed": 42,
+    "in_domain_dataset": "CIC-IDS2017",
+    "cross_dataset": "UNSW-NB15",
+    "test_size": 0.2,
+    "limitation": "The audited notebook exposes no explicit timestamp/order column. UNSW is loaded with the temporal configuration, but its partitioning rule is not reconstructible from a visible field; UNSW is therefore retained as test_cross rather than used to claim a reconstructed temporal split."
+  },
+  "row_counts": {
+    "train": 59589,
+    "test": 14898,
+    "test_cross": 123727,
+    "train_attack": 9880,
+    "test_attack": 2470,
+    "test_cross_attack": 55711
+  },
+  "raw_cache": {
+    "cic_dataset_id": "bvsam/cic-ids-2017",
+    "unsw_dataset_id": "lacg030175/UNSW-NB15",
+    "unsw_config": "temporal",
+    "cic_sample_limit": 100000,
+    "cic_source_files": 8,
+    "raw_rows": {
+      "CIC-IDS2017": 100000,
+      "UNSW-NB15": 257673
+    },
+    "raw_columns": {
+      "CIC-IDS2017": [
+        "Flow Duration",
+        "Total Fwd Packets",
+        "Total Backward Packets",
+        "Total Length of Fwd Packets",
+        "Total Length of Bwd Packets",
+        "Fwd Packet Length Mean",
+        "Bwd Packet Length Mean",
+        "Label",
+        "source_file"
+      ],
+      "UNSW-NB15": [
+        "ackdat",
+        "attack_cat",
+        "ct_dst_ltm",
+        "ct_dst_sport_ltm",
+        "ct_dst_src_ltm",
+        "ct_flw_http_mthd",
+        "ct_ftp_cmd",
+        "ct_src_dport_ltm",
+        "ct_src_ltm",
+        "ct_srv_dst",
+        "ct_srv_src",
+        "ct_state_ttl",
+        "dbytes",
+        "Dintpkt",
+        "djit",
+        "dload",
+        "dloss",
+        "dmeansz",
+        "Dpkts",
+        "dtcpb",
+        "dttl",
+        "dur",
+        "dwin",
+        "is_ftp_login",
+        "is_sm_ips_ports",
+        "label",
+        "proto",
+        "rate",
+        "response_body_len",
+        "sbytes",
+        "service",
+        "Sintpkt",
+        "Sjit",
+        "sload",
+        "sloss",
+        "smeansz",
+        "Spkts",
+        "state",
+        "stcpb",
+        "sttl",
+        "swin",
+        "synack",
+        "tcprtt",
+        "trans_depth"
+      ]
+    },
+    "timestamp_or_order_columns_detected": {
+      "CIC-IDS2017": [],
+      "UNSW-NB15": []
+    }
+  }
+}

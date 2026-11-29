@@ -1,0 +1,8 @@
+{
+  "target_recall": 0.8927125506072875,
+  "lr_threshold_at_matched_recall": 0.29778775252343936,
+  "lr_recall_at_that_threshold": 0.8927125506072875,
+  "lr_precision_at_that_threshold": 0.40727742888806795,
+  "lr_test_f1_at_that_threshold": 0.5593607305936074,
+  "lr_production_precision_at_that_threshold": 0.0034488734911914723
+}
